@@ -17,7 +17,10 @@ function netFirst(e, net, saved, ms) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin) return;
-  if (/\/data\/(latest\.json|live\.bin|status\.json|hist\.bin|booking\.bin|navya\.bin)$/.test(u.pathname)) { // files rewritten in place
+  // 1 Dec 2026: verify.bin and tracker.bin are rewritten in place too but were not on the old list, so the Data checks page kept
+  // showing a 14 Nov copy. Now every fixed-name file at the top of data/ counts as rewritten; only day-/state- files and data/h/
+  // (names carry a time or hash) are kept as written.
+  if (/\/data\/[^\/]+$/.test(u.pathname) && !/\/data\/(day|state)-/.test(u.pathname)) { // files rewritten in place
     var net1 = fetch(req).then(function (r) {
       if (!r.ok) return r;
       return r.blob().then(function (b) { var whole = new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); e.waitUntil(caches.open(DATA).then(function (x) { return x.put(u.pathname, whole.clone()); })); return whole; });
