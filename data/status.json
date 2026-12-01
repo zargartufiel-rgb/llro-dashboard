@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-01T07:29:20.373Z",
+ "updated": "2026-12-01T08:03:01.379Z",
  "open": [
   {
    "key": "wrong",
@@ -43,6 +43,12 @@
    "level": "warn",
    "since": "2026-12-01T07:28:52.013Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "jobsignin",
+   "level": "warn",
+   "since": "2026-12-01T08:00:20.314Z",
+   "say": "Sign-in needed on the Mac: Spotfire"
   }
  ]
 }
