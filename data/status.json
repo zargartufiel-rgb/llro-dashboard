@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-02T05:01:18.168Z",
+ "updated": "2026-12-02T06:05:01.280Z",
  "open": [
   {
    "key": "wrong",
@@ -37,12 +37,6 @@
    "level": "warn",
    "since": "2026-12-02T04:13:08.144Z",
    "say": "Sign-in needed on the Mac: ARB"
-  },
-  {
-   "key": "ims",
-   "level": "warn",
-   "since": "2026-12-02T05:00:18.108Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
