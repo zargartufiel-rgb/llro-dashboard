@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-03T06:10:10.496Z",
+ "updated": "2026-12-03T06:15:43.031Z",
  "open": [
   {
    "key": "wrong",
@@ -31,12 +31,6 @@
    "level": "warn",
    "since": "2026-12-03T04:21:33.217Z",
    "say": "Sign-in needed on the Mac: ARB"
-  },
-  {
-   "key": "incomplete",
-   "level": "warn",
-   "since": "2026-12-03T06:01:33.193Z",
-   "say": "Today's reports are not complete"
   },
   {
    "key": "preflight",
