@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-03T04:09:17.047Z",
+ "updated": "2026-12-03T04:22:33.224Z",
  "open": [
   {
    "key": "wrong",
@@ -30,6 +30,12 @@
    "key": "jobsignin",
    "level": "warn",
    "since": "2026-12-03T03:37:24.454Z",
+   "say": "Sign-in needed on the Mac: Dealer evaluation"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-03T04:21:33.217Z",
    "say": "Sign-in needed on the Mac: Dealer evaluation"
   }
  ]
