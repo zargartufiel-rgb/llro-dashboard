@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-03T03:53:25.755Z",
+ "updated": "2026-12-03T03:56:19.466Z",
  "open": [
   {
    "key": "wrong",
@@ -37,12 +37,6 @@
    "level": "warn",
    "since": "2026-12-03T03:33:26.481Z",
    "say": "Morning self-check found something that needs you on the Mac"
-  },
-  {
-   "key": "jobsignin",
-   "level": "warn",
-   "since": "2026-12-03T03:37:17.196Z",
-   "say": "Sign-in needed on the Mac: LPG MIS"
   },
   {
    "key": "jobsignin",
