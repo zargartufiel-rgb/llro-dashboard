@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-03T13:02:15.098Z",
+ "updated": "2026-12-03T13:05:36.167Z",
  "open": [
   {
    "key": "wrong",
@@ -30,7 +30,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-03T04:21:33.217Z",
-   "say": "Sign-in needed on the Mac: LPG MIS, ARB, Spotfire"
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire"
   },
   {
    "key": "verifypub",
@@ -39,16 +39,16 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "jobsignin",
-   "level": "warn",
-   "since": "2026-12-03T12:34:52.401Z",
-   "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
-  },
-  {
    "key": "preflight",
    "level": "warn",
    "since": "2026-12-03T13:01:15.087Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-03T13:04:36.068Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
