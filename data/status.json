@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-05T04:19:25.641Z",
+ "updated": "2026-12-05T04:21:30.874Z",
  "open": [
   {
    "key": "wrong",
@@ -55,6 +55,18 @@
    "level": "warn",
    "since": "2026-12-05T04:18:24.995Z",
    "say": "Mailed reports are not reaching the Mac: open OneDrive on the Mac and sign in"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-05T04:20:30.863Z",
+   "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "verifypub",
+   "level": "warn",
+   "since": "2026-12-05T04:21:14.463Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
