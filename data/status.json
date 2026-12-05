@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-05T04:29:18.759Z",
+ "updated": "2026-12-05T04:36:49.782Z",
  "open": [
   {
    "key": "wrong",
@@ -39,12 +39,6 @@
    "say": "Sign-in needed on the Mac: LPG MIS"
   },
   {
-   "key": "indentcheck",
-   "level": "warn",
-   "since": "2026-12-05T04:09:18.573Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
    "key": "preflight",
    "level": "warn",
    "since": "2026-12-05T04:20:30.863Z",
@@ -53,7 +47,7 @@
   {
    "key": "verifypub",
    "level": "warn",
-   "since": "2026-12-05T04:21:14.463Z",
+   "since": "2026-12-05T04:36:25.628Z",
    "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
