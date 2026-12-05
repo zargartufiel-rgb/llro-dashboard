@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-04T17:52:46.311Z",
+ "updated": "2026-12-05T04:19:18.905Z",
  "open": [
   {
    "key": "wrong",
@@ -37,6 +37,30 @@
    "level": "warn",
    "since": "2026-12-04T17:51:47.110Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-05T01:40:51.698Z",
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire, Dealer evaluation"
+  },
+  {
+   "key": "indentcheck",
+   "level": "warn",
+   "since": "2026-12-05T04:09:18.573Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-05T04:09:21.744Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "mailsync",
+   "level": "warn",
+   "since": "2026-12-05T04:18:24.995Z",
+   "say": "Mailed reports are not reaching the Mac: open OneDrive on the Mac and sign in"
   }
  ]
 }
