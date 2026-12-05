@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-05T14:11:48.229Z",
+ "updated": "2026-12-05T14:13:18.458Z",
  "open": [
   {
    "key": "wrong",
@@ -37,12 +37,6 @@
    "level": "warn",
    "since": "2026-12-05T06:14:28.363Z",
    "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
-  },
-  {
-   "key": "jobsignin",
-   "level": "warn",
-   "since": "2026-12-05T10:32:08.347Z",
-   "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
   },
   {
    "key": "ims",
