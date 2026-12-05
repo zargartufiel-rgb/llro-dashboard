@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-05T04:42:48.230Z",
+ "updated": "2026-12-05T04:59:18.713Z",
  "open": [
   {
    "key": "wrong",
@@ -33,16 +33,16 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "signin",
-   "level": "warn",
-   "since": "2026-12-05T01:40:51.698Z",
-   "say": "Sign-in needed on the Mac: LPG MIS"
-  },
-  {
    "key": "preflight",
    "level": "warn",
    "since": "2026-12-05T04:20:30.863Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "brieffail",
+   "level": "warn",
+   "since": "2026-12-05T04:58:35.255Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
