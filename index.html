@@ -4144,10 +4144,11 @@ var Parse = (function () {
       var d = distOf(day, cd, { name: x[cm.distributorname], sa: sa }), f = d.f;
       f.arbStk = (f.arbStk || 0) + q; f.arbStkOrd = (f.arbStkOrd || 0) + o; if (q > 0) f.arbStkItems = (f.arbStkItems || 0) + 1;
       if (/hose/i.test(cg)) f.arbStkHose = (f.arbStkHose || 0) + q; else if (/stove/i.test(cg)) f.arbStkStove = (f.arbStkStove || 0) + q;
+      if (/^tea\b|paani|water/i.test(cg)) f.arbStkTea = (f.arbStkTea || 0) + q;   // packs of tea / drinking water: counted apart from hardware
       var cc = cat[cg] = cat[cg] || {}; cc[sa] = (cc[sa] || 0) + q;
       n++;
     }
-    for (var c in day.dist) { var F = day.dist[c].f; if (F.arbStk != null) { if (F.arbStkHose == null) F.arbStkHose = 0; if (F.arbStkStove == null) F.arbStkStove = 0; if (F.arbStkItems == null) F.arbStkItems = 0; } }
+    for (var c in day.dist) { var F = day.dist[c].f; if (F.arbStk != null) { if (F.arbStkHose == null) F.arbStkHose = 0; if (F.arbStkStove == null) F.arbStkStove = 0; if (F.arbStkItems == null) F.arbStkItems = 0; if (F.arbStkTea == null) F.arbStkTea = 0; } }
     return { kind: 'ARB stock at distributors', rows: n };
   };
   /* AOP targets workbook (FY, by sales area) */
@@ -4611,7 +4612,9 @@ var Model = (function () {
     { k: 'rcReg', g: 'Stock', l: 'Recovery due — regulators', s: 'Recovery reg.', u: 'nos', d: -1, dec: 0, f: function (F) { return has(F, 'rcReg') ? F.rcReg : null; } },
     { k: 'rcCyl', g: 'Stock', l: 'Recovery due — all cylinders (5 + 14.2 + 19 kg)', s: 'Recovery cyl.', u: 'cyl', d: -1, dec: 0, f: function (F) { return has(F, 'rcCyl') ? F.rcCyl : null; } },
     { k: 'sh142', g: 'Stock', l: '14.2 kg below authorised floor', s: '14.2 short', u: 'cyl', d: 0, dec: 0, f: function (F) { return has(F, 'sh142') ? F.sh142 : null; } },
-    { k: 'arbStk', g: 'ARB', l: 'ARB units in stock (all items)', s: 'ARB stock', u: 'nos', d: 1, dec: 0, f: function (F) { return has(F, 'arbStk') ? F.arbStk : null; } },
+    { k: 'arbStk', g: 'ARB', l: 'ARB units in stock (all items, incl. tea & water packs)', s: 'ARB stock (all)', u: 'nos', d: 1, dec: 0, f: function (F) { return has(F, 'arbStk') ? F.arbStk : null; } },
+    { k: 'arbStkGoods', g: 'ARB', l: 'ARB items in stock (excl. tea & water packs)', s: 'ARB stock', u: 'nos', d: 1, dec: 0, f: function (F) { return has(F, 'arbStk') ? F.arbStk - (F.arbStkTea || 0) : null; } },
+    { k: 'arbStkTea', g: 'ARB', l: 'Tea & water packs in stock (ARB)', s: 'Tea/water packs', u: 'nos', d: 1, dec: 0, f: function (F) { return has(F, 'arbStk') ? (F.arbStkTea || 0) : null; } },
     { k: 'arbStkHose', g: 'ARB', l: 'Suraksha hose in stock (ARB)', s: 'Hose stock', u: 'nos', d: 1, dec: 0, f: function (F) { return has(F, 'arbStkHose') ? F.arbStkHose : null; } },
     { k: 'arbStkItems', g: 'ARB', l: 'ARB products in stock', s: 'ARB items', u: 'nos', d: 1, dec: 0, f: function (F) { return has(F, 'arbStkItems') ? F.arbStkItems : null; } },
     // ARB
@@ -4685,11 +4688,12 @@ var Model = (function () {
     var LG = arbLedger(day, opts, date), arbL = null;
     if (LG) {
       var mi = fi, dd0 = parseYmd(date).getDate(), dm0 = dim(date), useOff = date >= LG.to, cutIdx = fyIdx(LG.to);
-      var postBy = {}, postSa = {}, calcMBy = {};
+      var postBy = {}, postSa = {}, calcMBy = {}, postMonBy = {};
       arbAll.forEach(function (o) {
         if (/cancel|reject/i.test(o.status) || !o.date) return;
         var tgt = [o.code ? (postBy[o.code] = postBy[o.code] || { fy: 0, m: 0 }) : null];
         if (o.date > LG.to) tgt.forEach(function (a) { if (!a) return; a.fy += o.orc; if (o.date.slice(0, 7) === mk) a.m += o.orc; });
+        if (o.date > LG.to && o.code) { var pmA = postMonBy[o.code] = postMonBy[o.code] || [], pj = fyIdx(o.date); pmA[pj] = (pmA[pj] || 0) + o.orc; }
         if (o.date.slice(0, 7) === mk && o.code) calcMBy[o.code] = (calcMBy[o.code] || 0) + o.orc;
       });
       arbL = { to: LG.to, file: LG.file, useOff: useOff, by: {}, cutIdx: cutIdx, hasLy: !!LG.ly };
@@ -4700,7 +4704,9 @@ var Model = (function () {
         else { for (var j2 = 0; j2 < mi; j2++) off += m ? m[j2] : 0; mv = calcMBy[c] || 0; fyv = off + mv; }
         var lyFy = null, lyM = null; if (ly) { lyFy = 0; for (var j3 = 0; j3 < mi; j3++) lyFy += ly[j3]; lyM = ly[mi] * dd0 / dm0; lyFy += lyM; }
         var mon = []; for (var j4 = 0; j4 <= mi; j4++) mon.push(j4 < mi ? (m && (useOff ? j4 <= cutIdx : true) ? m[j4] : 0) : mv);
-        if (useOff) for (var j5 = cutIdx + 1; j5 < mi; j5++) mon[j5] = 0;   // months between cut-off and now come only from orders (rare)
+        // months from the ledger's cut-off to last month: the ledger's part of its last month + portal orders / plant hose dated after
+        // the cut-off (6 Dec 2026: the ledger stopped on 13 Oct, so October lost its second half and November showed nothing)
+        if (useOff) { var pmC = postMonBy[c] || []; for (var j5 = cutIdx; j5 < mi; j5++) mon[j5] = (j5 === cutIdx && m ? m[j5] : 0) + (pmC[j5] || 0); }
         arbL.by[c] = { arbFy: fyv, arbM: mv, arbOffFy: off, arbPostFy: useOff ? po.fy : mv, arbFyLy: lyFy, arbMLy: lyM, mon: mon, monLy: ly ? ly.slice() : null, sa: L ? L.sa : null, name: L ? L.name : null };
       });
       // all-India by RO and SA (official months, same cut-off for everyone)
@@ -4892,7 +4898,7 @@ var Model = (function () {
   function natSaRankOf(V, m, sa) { var keys = V.natSaKey[sa] || [], best = null; keys.forEach(function (k) { var r = V.natSaRank[m].rank[k]; if (r && (!best || r < best)) best = r; }); return best; }
 
   /* ---------- summary stored per day (for trends & ranges) ---------- */
-  var DIST_KEEP = ['snr142', 'snr19', 'snr5D', 'domCur', 'ndCur', 'dDomDel', 'dDomDac', 'kMonth', 'kPend', 'kHold', 'kCum', 'miSafeM', 'miPend', 'bPend', 'snrTot', 'arbFy', 'arbM', 'arbFyLy', 'arbMLy', 'arbHoseFy', 'arbHoseM', 'hoseQtyFy', 'hoseQtyM', 'bRecv', 'bCanc', 'bDel', 'iyTot', 'iyHose', 'hpBook', 'hpTotal', 'dgOnline', 'dgBook', 'ph142', 'rc142', 'rc19', 'rc5', 'rcReg', 'rcCyl', 'arbStk', 'arbStkHose', 'aTot', 'a8', 'a15', 'a21', 'kYday', 'kFy', 'domHist', 'ndHist', 'domYtd', 'domYtdH', 'ndYtd', 'ndYtdH', 'nd5Cur', 'nd5Hist', 'miSafeFy'];
+  var DIST_KEEP = ['snr142', 'snr19', 'snr5D', 'domCur', 'ndCur', 'dDomDel', 'dDomDac', 'kMonth', 'kPend', 'kHold', 'kCum', 'miSafeM', 'miPend', 'bPend', 'snrTot', 'arbFy', 'arbM', 'arbFyLy', 'arbMLy', 'arbHoseFy', 'arbHoseM', 'hoseQtyFy', 'hoseQtyM', 'bRecv', 'bCanc', 'bDel', 'iyTot', 'iyHose', 'hpBook', 'hpTotal', 'dgOnline', 'dgBook', 'ph142', 'rc142', 'rc19', 'rc5', 'rcReg', 'rcCyl', 'arbStk', 'arbStkHose', 'arbStkTea', 'aTot', 'a8', 'a15', 'a21', 'kYday', 'kFy', 'domHist', 'ndHist', 'domYtd', 'domYtdH', 'ndYtd', 'ndYtdH', 'nd5Cur', 'nd5Hist', 'miSafeFy'];
   function summarize(V) {
     function strip(F) { var o = {}; for (var k in F) if (typeof F[k] === 'number' && isFinite(F[k])) o[k] = Math.round(F[k] * 10000) / 10000; return o; }
     var dist = {}; V.dists.forEach(function (r) { var o = {}; DIST_KEEP.forEach(function (k) { if (r.F[k] != null) o[k] = Math.round(r.F[k] * 10000) / 10000; }); o._s = r.score != null ? Math.round(r.score * 10) / 10 : null; dist[r.code] = o; });
@@ -7818,9 +7824,10 @@ PAGES.arbstk = function () {
   var all = L, Ls = L.filter(inSA), cats = {}; Ls.forEach(function (x) { cats[x.cat] = (cats[x.cat] || 0) + x.q; });
   var catList = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
   var tot = Ls.reduce(function (a, x) { return a + x.q; }, 0), ord = Ls.reduce(function (a, x) { return a + x.o; }, 0), dWith = {}; Ls.forEach(function (x) { if (x.q > 0) dWith[x.code] = 1; });
+  var teaOf = function (x) { return /^tea\b|paani|water/i.test(x.cat); }, teaQ = Ls.filter(teaOf).reduce(function (a, x) { return a + x.q; }, 0);   // tea / drinking-water packs: shown apart from hardware (6 Dec 2026)
   var ds = V.dists.filter(inSA), hoseOf = function (x) { return /hose/i.test(x.cat); };
   var noHose = ds.filter(function (r) { return !Ls.some(function (x) { return x.code === r.code && hoseOf(x) && x.q > 0; }) && (r.F.miPend || 0) > 0; });
-  h += '<div class="kgrid">' + kc('ARB units in stock', fmt(tot), catList.length + ' categories · ' + Object.keys(Ls.reduce(function (a, x) { if (x.q > 0) a[x.cat + '|' + x.prod + '|' + x.model] = 1; return a; }, {})).length + ' products') + kc('Distributors holding stock', fmt(Object.keys(dWith).length) + u('of ' + ds.length), '') + kc('Suraksha hose in stock', fmt(Ls.filter(hoseOf).reduce(function (a, x) { return a + x.q; }, 0)), noHose.length + ' distributors with MI pending have no hose', noHose.length ? 'b' : '') + kc('LPG stoves in stock', fmt(Ls.filter(function (x) { return /stove/i.test(x.cat); }).reduce(function (a, x) { return a + x.q; }, 0)), '') + kc('Ordered from vendors', fmt(ord), 'Not yet received') + '</div>';
+  h += '<div class="kgrid">' + kc('ARB items in stock', fmt(tot - teaQ), 'Hardware & safety items, excl. tea & water packs · ' + catList.length + ' categories · ' + Object.keys(Ls.reduce(function (a, x) { if (x.q > 0) a[x.cat + '|' + x.prod + '|' + x.model] = 1; return a; }, {})).length + ' products') + kc('Tea & water packs', fmt(teaQ), 'All items incl. packs: ' + fmt(tot)) + kc('Distributors holding stock', fmt(Object.keys(dWith).length) + u('of ' + ds.length), '') + kc('Suraksha hose in stock', fmt(Ls.filter(hoseOf).reduce(function (a, x) { return a + x.q; }, 0)), noHose.length + ' distributors with MI pending have no hose', noHose.length ? 'b' : '') + kc('LPG stoves in stock', fmt(Ls.filter(function (x) { return /stove/i.test(x.cat); }).reduce(function (a, x) { return a + x.q; }, 0)), '') + kc('Ordered from vendors', fmt(ord), 'Not yet received') + '</div>';
   var v = ui('arbV', 'cat'), byD = {};
   ds.forEach(function (r) { byD[r.code] = { code: r.code, name: r.name, sa: r.sa, r: r, tot: 0, ord: 0 }; });
   if (v === 'cat') {
