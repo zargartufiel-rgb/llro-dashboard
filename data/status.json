@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-06T12:30:12.504Z",
+ "updated": "2026-12-06T12:31:53.481Z",
  "open": [
   {
    "key": "wrong",
@@ -49,6 +49,12 @@
    "level": "warn",
    "since": "2026-12-06T12:30:05.731Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "jobsignin",
+   "level": "warn",
+   "since": "2026-12-06T12:30:53.468Z",
+   "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
   }
  ]
 }
