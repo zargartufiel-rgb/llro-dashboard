@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-07T10:51:21.650Z",
+ "updated": "2026-12-07T11:09:44.247Z",
  "open": [
   {
    "key": "wrong",
@@ -51,9 +51,15 @@
    "say": "Today's reports are not complete"
   },
   {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-07T11:04:43.339Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
    "key": "preflight",
    "level": "warn",
-   "since": "2026-12-07T10:34:59.806Z",
+   "since": "2026-12-07T11:09:12.899Z",
    "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
