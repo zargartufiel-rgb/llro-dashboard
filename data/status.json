@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-08T13:06:21.989Z",
+ "updated": "2026-12-08T13:07:22.800Z",
  "open": [
   {
    "key": "wrong",
@@ -49,6 +49,18 @@
    "level": "warn",
    "since": "2026-12-08T13:05:21.039Z",
    "say": "Report fetcher stuck on one job in Chrome"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-08T13:06:22.793Z",
+   "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-08T13:07:20.973Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
