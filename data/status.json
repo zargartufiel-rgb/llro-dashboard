@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-08T04:30:31.599Z",
+ "updated": "2026-12-08T05:07:17.211Z",
  "open": [
   {
    "key": "wrong",
@@ -36,6 +36,12 @@
    "key": "dashSweep",
    "level": "warn",
    "since": "2026-12-05T14:30:45.608Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-08T05:06:17.171Z",
    "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
