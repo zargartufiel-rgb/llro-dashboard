@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-09T06:19:56.909Z",
+ "updated": "2026-12-09T07:19:56.945Z",
  "open": [
   {
    "key": "wrong",
@@ -42,7 +42,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-09T05:34:57.053Z",
-   "say": "Sign-in needed on the Mac: ARB, Spotfire"
+   "say": "Sign-in needed on the Mac: ARB"
   }
  ]
 }
