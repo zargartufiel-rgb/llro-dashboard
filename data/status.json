@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-09T22:19:01.893Z",
+ "updated": "2026-12-10T03:26:41.199Z",
  "open": [
   {
    "key": "wrong",
@@ -39,10 +39,16 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "preflight",
+   "key": "signin",
    "level": "warn",
-   "since": "2026-12-09T22:18:03.117Z",
-   "say": "Morning self-check found something that needs you on the Mac"
+   "since": "2026-12-10T01:38:18.594Z",
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire, Dealer evaluation"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-10T03:14:27.296Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
