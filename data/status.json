@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-11T04:14:35.663Z",
+ "updated": "2026-12-11T04:24:37.978Z",
  "open": [
   {
    "key": "wrong",
@@ -39,22 +39,10 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "ims",
-   "level": "warn",
-   "since": "2026-12-11T03:33:28.305Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
    "key": "preflight",
    "level": "warn",
    "since": "2026-12-11T03:34:47.180Z",
    "say": "Morning self-check found something that needs you on the Mac"
-  },
-  {
-   "key": "verifypub",
-   "level": "warn",
-   "since": "2026-12-11T04:12:29.803Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
    "key": "signin",
