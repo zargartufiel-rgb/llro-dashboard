@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-11T12:04:46.987Z",
+ "updated": "2026-12-11T13:00:38.657Z",
  "open": [
   {
    "key": "wrong",
@@ -42,13 +42,25 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-11T04:13:35.549Z",
-   "say": "Sign-in needed on the Mac: ARB"
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
+  },
+  {
+   "key": "agentstuck",
+   "level": "warn",
+   "since": "2026-12-11T12:53:59.949Z",
+   "say": "Report fetcher stuck on one job in Chrome"
   },
   {
    "key": "preflight",
    "level": "warn",
-   "since": "2026-12-11T11:43:16.566Z",
+   "since": "2026-12-11T12:59:39.613Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-11T13:00:38.517Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
