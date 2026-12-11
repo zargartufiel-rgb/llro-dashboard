@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-11T11:42:35.199Z",
+ "updated": "2026-12-11T11:44:16.579Z",
  "open": [
   {
    "key": "wrong",
@@ -55,6 +55,12 @@
    "level": "error",
    "since": "2026-12-11T11:37:34.910Z",
    "say": "The dashboard could not be updated"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-11T11:43:16.566Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
