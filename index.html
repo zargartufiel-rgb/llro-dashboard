@@ -3790,18 +3790,27 @@ var Parse = (function () {
      A newer report replaces the months it carries (a month report replaces only its month), so the FY file
      and the month file never add up twice. */
   function mergeArbNat(T, N) {
-    if (!T) return N; if (!N) return T;
-    var newer = (N.last || '') >= (T.last || ''), ros = {}; for (var rk in N.ro) ros[rk] = 1;
-    var whole = Object.keys(ros).length > 1;   // an all-India report (or a report of several ROs)
+    // a report replaces, for the months it carries, only the ROs it carries — and only where it is not older than what is kept
+    // for that RO (roLast: the last order date seen per RO), so re-reading an older day never overwrites newer figures
+    if (!N) return T;
+    var nl = N.last || '', ros = {}; for (var rk in N.ro) ros[rk] = 1;
+    if (!T) { N.roLast = N.roLast || {}; for (var r0 in ros) if (!N.roLast[r0]) N.roLast[r0] = nl; return N; }
+    T.roLast = T.roLast || {};
+    var took = {};
     Object.keys(N.months).forEach(function (j) {
-      if (T.months[j] && !newer && whole) return;
+      var take = {}; for (var ro in ros) { var tl = T.roLast[ro] || (T.ro[ro] ? T.last || '' : ''); if (!(T.months[j] && T.ro[ro] && tl > nl)) { take[ro] = 1; took[ro] = 1; } }
       ['ro', 'sa'].forEach(function (lv) {
-        for (var k in T[lv]) { var ro = lv === 'ro' ? k : T[lv][k].ro; if (ros[ro]) T[lv][k].m[j] = 0; }
-        for (var k2 in N[lv]) { var x = T[lv][k2] = T[lv][k2] || { zone: N[lv][k2].zone, ro: N[lv][k2].ro, name: N[lv][k2].name, m: new Array(12).fill(0), n: 0 }; x.m[j] = N[lv][k2].m[j]; if (!x.zone && N[lv][k2].zone) x.zone = N[lv][k2].zone; x.n = Math.max(x.n || 0, N[lv][k2].n || 0); }
+        for (var k in T[lv]) { var r = lv === 'ro' ? k : T[lv][k].ro; if (take[r]) T[lv][k].m[j] = 0; }
+        for (var k2 in N[lv]) {
+          var r2 = lv === 'ro' ? k2 : N[lv][k2].ro; if (!take[r2]) continue;
+          var x = T[lv][k2] = T[lv][k2] || { zone: N[lv][k2].zone, ro: N[lv][k2].ro, name: N[lv][k2].name, m: new Array(12).fill(0), n: 0 };
+          x.m[j] = N[lv][k2].m[j]; if (!x.zone && N[lv][k2].zone) x.zone = N[lv][k2].zone; x.n = Math.max(x.n || 0, N[lv][k2].n || 0);
+        }
       });
       T.months[j] = Math.max(T.months[j] || 0, N.months[j]);
     });
-    if (newer && whole) T.last = N.last;
+    for (var r3 in took) if (!T.roLast[r3] || nl > T.roLast[r3]) T.roLast[r3] = nl;
+    if (nl > (T.last || '')) T.last = nl;
     return T;
   }
   /* The zone / HQ "ARB - ORC performance" workbook was a one-time reference (12 Dec 2026): it is recognised so it
