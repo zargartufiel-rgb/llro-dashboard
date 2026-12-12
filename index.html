@@ -3782,7 +3782,8 @@ var Parse = (function () {
     }
     var ms = {}; day.arb.forEach(function (o) { if (o.date) ms[o.date.slice(0, 7)] = 1; });   // orders from more than one month = FY file
     if (Object.keys(NT).length) { day.arbNat = day.arbNat || {}; for (var fk1 in NT) day.arbNat[fk1] = mergeArbNat(day.arbNat[fk1], NT[fk1]); }
-    return { kind: 'ARB orders (' + (Object.keys(ms).length > 1 || /fy|apr/i.test(file) ? 'FY' : 'month') + ')', rows: n };
+    var nRo = 0; for (var fkr in NT) nRo = Math.max(nRo, Object.keys(NT[fkr].ro).length);   // several ROs = the all-India report
+    return { kind: 'ARB orders ' + (nRo > 1 ? '— all India ' : '') + '(' + (Object.keys(ms).length > 1 || /fy|apr/i.test(file) ? 'FY' : 'month') + ')', rows: n };
   };
   /* All-India ARB from the portal report: one block per FY, ORC by RO and by RO|sales area for each month.
      A newer report replaces the months it carries (a month report replaces only its month), so the FY file
