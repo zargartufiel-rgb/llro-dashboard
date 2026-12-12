@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-12T16:33:15.366Z",
+ "updated": "2026-12-12T16:37:51.346Z",
  "open": [
   {
    "key": "wrong",
@@ -37,12 +37,6 @@
    "level": "warn",
    "since": "2026-12-12T04:52:50.714Z",
    "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "signin",
-   "level": "warn",
-   "since": "2026-12-12T05:22:58.441Z",
-   "say": "Sign-in needed on the Mac: LPG MIS"
   },
   {
    "key": "preflight",
