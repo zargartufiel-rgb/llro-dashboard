@@ -1,16 +1,15 @@
 {
  "app": "llro-dashboard",
  "v": 4,
- "version": "20261213T043311Z",
- "updatedAt": "2026-12-13T04:33:11.647Z",
- "note": "Daily data for 12 Dec 2026",
+ "version": "20261213T045344Z",
+ "updatedAt": "2026-12-13T04:53:44.484Z",
+ "note": "Daily data for 13 Dec 2026",
  "enc": true,
  "salt": "cGU4lrzrNpjLplZwUJRMrw==",
  "iter": 250000,
  "check": "TExSMRq7t2Fu7TrRdxMRJMEb1JZ+sI8hKN/1dhVbucjo1fYe+orQ",
- "state": "data/state-20261213T043311Z.bin",
+ "state": "data/state-20261213T045344Z.bin",
  "days": {
-  "2026-10-14": "data/day-2026-10-14-20261015T051551Z.bin",
   "2026-10-15": "data/day-2026-10-15-20261016T044506Z.bin",
   "2026-10-16": "data/day-2026-10-16-20261017T050810Z.bin",
   "2026-10-17": "data/day-2026-10-17-20261018T054905Z.bin",
@@ -69,12 +68,13 @@
   "2026-12-09": "data/day-2026-12-09-20261210T043330Z.bin",
   "2026-12-10": "data/day-2026-12-10-20261211T043333Z.bin",
   "2026-12-11": "data/day-2026-12-11-20261212T065237Z.bin",
-  "2026-12-12": "data/day-2026-12-12-20261213T043311Z.bin"
+  "2026-12-12": "data/day-2026-12-12-20261213T043311Z.bin",
+  "2026-12-13": "data/day-2026-12-13-20261213T045344Z.bin"
  },
  "gh": {
   "owner": "zargartufiel-rgb",
   "repo": "llro-dashboard",
   "branch": "main"
  },
- "last": "2026-12-12"
+ "last": "2026-12-13"
 }
