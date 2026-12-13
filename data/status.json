@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-13T04:32:09.177Z",
+ "updated": "2026-12-13T04:34:08.971Z",
  "open": [
   {
    "key": "wrong",
@@ -39,12 +39,6 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "preflight",
-   "level": "warn",
-   "since": "2026-12-12T15:52:42.838Z",
-   "say": "Morning self-check found something that needs you on the Mac"
-  },
-  {
    "key": "fail",
    "level": "error",
    "since": "2026-12-12T16:55:34.147Z",
@@ -67,12 +61,6 @@
    "level": "warn",
    "since": "2026-12-13T04:10:34.276Z",
    "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "dashlate",
-   "level": "warn",
-   "since": "2026-12-13T04:25:47.775Z",
-   "say": "LLRO Dashboard not up by 09:55 IST — see the Mac notice for the reason"
   }
  ]
 }
