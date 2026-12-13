@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-13T05:32:28.468Z",
+ "updated": "2026-12-13T06:03:16.762Z",
  "open": [
   {
    "key": "wrong",
@@ -61,6 +61,12 @@
    "level": "warn",
    "since": "2026-12-13T04:35:39.885Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "incomplete",
+   "level": "warn",
+   "since": "2026-12-13T06:02:16.757Z",
+   "say": "Today's reports are not complete"
   }
  ]
 }
