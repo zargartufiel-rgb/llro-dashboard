@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-13T10:23:12.714Z",
+ "updated": "2026-12-13T10:25:02.214Z",
  "open": [
   {
    "key": "wrong",
@@ -48,19 +48,13 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-13T01:32:13.202Z",
-   "say": "Sign-in needed on the Mac: ARB, HP Gas web"
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
   },
   {
    "key": "jobsignin",
    "level": "warn",
    "since": "2026-12-13T06:41:11.670Z",
    "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
-  },
-  {
-   "key": "agentstuck",
-   "level": "warn",
-   "since": "2026-12-13T07:44:06.476Z",
-   "say": "Report fetcher stuck on one job in Chrome"
   },
   {
    "key": "ims",
