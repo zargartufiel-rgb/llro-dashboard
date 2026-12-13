@@ -1,14 +1,14 @@
 {
  "app": "llro-dashboard",
  "v": 4,
- "version": "20261213T061400Z",
- "updatedAt": "2026-12-13T06:14:01.464Z",
+ "version": "20261213T065351Z",
+ "updatedAt": "2026-12-13T06:53:52.289Z",
  "note": "Daily data for 12 Dec 2026",
  "enc": true,
  "salt": "cGU4lrzrNpjLplZwUJRMrw==",
  "iter": 250000,
  "check": "TExSMRq7t2Fu7TrRdxMRJMEb1JZ+sI8hKN/1dhVbucjo1fYe+orQ",
- "state": "data/state-20261213T061400Z.bin",
+ "state": "data/state-20261213T065351Z.bin",
  "days": {
   "2026-10-15": "data/day-2026-10-15-20261016T044506Z.bin",
   "2026-10-16": "data/day-2026-10-16-20261017T050810Z.bin",
@@ -68,7 +68,7 @@
   "2026-12-09": "data/day-2026-12-09-20261210T043330Z.bin",
   "2026-12-10": "data/day-2026-12-10-20261211T043333Z.bin",
   "2026-12-11": "data/day-2026-12-11-20261212T065237Z.bin",
-  "2026-12-12": "data/day-2026-12-12-20261213T061400Z.bin",
+  "2026-12-12": "data/day-2026-12-12-20261213T065351Z.bin",
   "2026-12-13": "data/day-2026-12-13-20261213T045344Z.bin"
  },
  "gh": {
