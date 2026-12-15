@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-15T11:14:59.317Z",
+ "updated": "2026-12-15T13:25:54.733Z",
  "open": [
   {
    "key": "wrong",
@@ -48,12 +48,24 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-15T04:23:26.370Z",
-   "say": "Sign-in needed on the Mac: ARB"
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
+  },
+  {
+   "key": "publish",
+   "level": "error",
+   "since": "2026-12-15T12:58:55.521Z",
+   "say": "The dashboard could not be updated"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-15T13:16:03.134Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
    "key": "preflight",
    "level": "warn",
-   "since": "2026-12-15T11:14:32.064Z",
+   "since": "2026-12-15T13:25:20.658Z",
    "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
