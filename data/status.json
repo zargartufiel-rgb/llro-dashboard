@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-15T13:25:54.733Z",
+ "updated": "2026-12-15T13:27:27.646Z",
  "open": [
   {
    "key": "wrong",
@@ -48,13 +48,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-15T04:23:26.370Z",
-   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
-  },
-  {
-   "key": "publish",
-   "level": "error",
-   "since": "2026-12-15T12:58:55.521Z",
-   "say": "The dashboard could not be updated"
+   "say": "Sign-in needed on the Mac: ARB, HP Gas web"
   },
   {
    "key": "ims",
