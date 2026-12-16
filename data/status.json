@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-16T04:20:12.964Z",
+ "updated": "2026-12-16T07:13:02.843Z",
  "open": [
   {
    "key": "wrong",
@@ -45,16 +45,16 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "preflight",
-   "level": "warn",
-   "since": "2026-12-16T03:41:34.483Z",
-   "say": "Morning self-check found something that needs you on the Mac"
-  },
-  {
    "key": "signin",
    "level": "warn",
    "since": "2026-12-16T04:19:07.285Z",
    "say": "Sign-in needed on the Mac: ARB"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-16T07:12:21.582Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
