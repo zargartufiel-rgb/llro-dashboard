@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-16T11:01:36.153Z",
+ "updated": "2026-12-16T11:11:36.148Z",
  "open": [
   {
    "key": "wrong",
@@ -48,7 +48,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-16T04:19:07.285Z",
-   "say": "Sign-in needed on the Mac: LPG MIS, ARB"
+   "say": "Sign-in needed on the Mac: ARB"
   },
   {
    "key": "preflight",
