@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-17T02:27:40.923Z",
+ "updated": "2026-12-17T02:35:48.163Z",
  "open": [
   {
    "key": "wrong",
@@ -48,7 +48,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-17T01:41:48.765Z",
-   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire, Dealer evaluation"
+   "say": "Sign-in needed on the Mac: ARB, HP Gas web"
   },
   {
    "key": "preflight",
