@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-17T03:01:38.307Z",
+ "updated": "2026-12-17T03:05:49.367Z",
  "open": [
   {
    "key": "wrong",
@@ -54,6 +54,12 @@
    "key": "jobsignin",
    "level": "warn",
    "since": "2026-12-17T03:00:38.303Z",
+   "say": "Sign-in needed on the Mac: ARB"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-17T03:05:49.244Z",
    "say": "Sign-in needed on the Mac: ARB"
   }
  ]
