@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-19T04:13:09.478Z",
+ "updated": "2026-12-19T04:14:36.326Z",
  "open": [
   {
    "key": "wrong",
@@ -91,6 +91,12 @@
    "level": "warn",
    "since": "2026-12-19T04:01:10.314Z",
    "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-19T04:13:36.309Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
