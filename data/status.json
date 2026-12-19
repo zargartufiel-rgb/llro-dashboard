@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-19T04:21:10.424Z",
+ "updated": "2026-12-19T04:28:29.719Z",
  "open": [
   {
    "key": "wrong",
@@ -49,18 +49,6 @@
    "level": "warn",
    "since": "2026-12-18T13:39:39.585Z",
    "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "jobsignin",
-   "level": "warn",
-   "since": "2026-12-19T03:01:11.825Z",
-   "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
-  },
-  {
-   "key": "jobsignin",
-   "level": "warn",
-   "since": "2026-12-19T03:01:11.835Z",
-   "say": "Sign-in needed on the Mac: HP Gas web"
   },
   {
    "key": "jobsignin",
