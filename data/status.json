@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-20T06:06:10.787Z",
+ "updated": "2026-12-20T06:08:19.605Z",
  "open": [
   {
    "key": "wrong",
@@ -48,12 +48,6 @@
    "key": "dashParallel",
    "level": "warn",
    "since": "2026-12-19T05:40:13.008Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "indentcheck",
-   "level": "warn",
-   "since": "2026-12-20T04:07:17.425Z",
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
