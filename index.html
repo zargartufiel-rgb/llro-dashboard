@@ -6319,11 +6319,11 @@ function lines(series, o) {
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + W + 'px" role="img" aria-label="' + esc(o.title || 'trend') + '">';
   niceTicks(mn, mx, 4).forEach(function (t) { s += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (pl - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + (o.yf ? o.yf(t) : tickFmt(t)) + '</text>'; });
   var step = Math.max(1, Math.ceil(xs.length / 9));
-  xs.forEach(function (x, i) { if (i % step === 0 || i === xs.length - 1) s += '<text x="' + X(x) + '" y="' + (H - 8) + '" text-anchor="middle">' + dShort(x) + '</text>'; });
+  xs.forEach(function (x, i) { if (i % step === 0 || i === xs.length - 1) s += '<text x="' + X(x) + '" y="' + (H - 8) + '" text-anchor="middle">' + (o.xf ? o.xf(x) : dShort(x)) + '</text>'; });
   series.forEach(function (se) {
     var p = se.pts.filter(function (q) { return q.y != null; });
     if (p.length > 1) s += '<path d="' + p.map(function (q, i) { return (i ? 'L' : 'M') + X(q.x).toFixed(1) + ' ' + Y(q.y).toFixed(1); }).join('') + '" fill="none" stroke="' + se.color + '" stroke-width="' + (se.w || 2) + '" stroke-linejoin="round" stroke-linecap="round"/>';
-    p.forEach(function (q, i) { var end = i === p.length - 1; s += '<circle cx="' + X(q.x) + '" cy="' + Y(q.y) + '" r="' + (end ? 4.5 : 3.2) + '" fill="' + se.color + '" stroke="var(--surface)" stroke-width="2" data-tip="' + esc(se.name + ' · ' + dLabel(q.x) + ': ' + (o.yf ? o.yf(q.y) : fmt(q.y, 1))) + '"/>'; });
+    p.forEach(function (q, i) { var end = i === p.length - 1; s += '<circle cx="' + X(q.x) + '" cy="' + Y(q.y) + '" r="' + (end ? 4.5 : 3.2) + '" fill="' + se.color + '" stroke="var(--surface)" stroke-width="2" data-tip="' + esc(se.name + ' · ' + (o.xf ? o.xf(q.x) : dLabel(q.x)) + ': ' + (o.yf ? o.yf(q.y) : fmt(q.y, 1))) + '"/>'; });
   });
   return '<div class="chart">' + s + '</svg></div>' + (series.length > 1 ? '<div class="legend">' + series.map(function (se) { return '<span><i style="background:' + se.color + '"></i>' + esc(se.name) + '</span>'; }).join('') + '</div>' : '');
 }
@@ -12352,6 +12352,7 @@ function strip() {
 }
 var ov = PAGES.overview;
 PAGES.overview = function () { var s = ''; try { s = strip(); } catch (e) {} return s + ov.apply(this, arguments); };
+A.checksStrip = function () { try { return strip(); } catch (e) { return ''; } }; A.verifyData = function () { return fresh(); };
 
 PAGES.checks = function () {
   var D = fresh();
@@ -12386,6 +12387,9 @@ PAGES.checks = function () {
 };
 })(App);
 </script>
+
+
+
 
 
 
@@ -12543,6 +12547,118 @@ body.x-print #printHead,#view .x-brief~#printHead,#printHead:has(+ .x-brief){dis
 .x-brief .bcols h4{margin:0 0 3px;font-size:10.5px;color:#454b58}
 .x-brief .bcols ol{margin:0;padding-left:16px;font-size:10px;display:grid;gap:2px}
 .x-brief .bcols li{display:flex;justify-content:space-between;gap:6px} .x-brief .bcols li i{color:#7a7470;font-style:normal}
+
+/* ============================================================
+   v11 look (20 Dec 2026): Bricolage Grotesque display + Instrument Sans, indigo rail with a saffron mark,
+   one entrance movement per page, icons that move, a live chip. Warm and professional, nothing loud.
+   ============================================================ */
+:root[data-theme="warm"]{
+  --bg:#f4f1ec; --surface:#ffffff; --surface-2:#faf7f3; --surface-3:#efe9e1; --ink:#171d2e; --ink-2:#3e4556; --muted:#767069;
+  --line:#e9e2d8; --line-2:#d9ccbc; --rail:#141d35; --accent:#1d4c8f; --cy:#1d4c8f; --lyc:#dcc6a2; --saffron:#e8890c; --marigold:#f2b441;
+  --good:#127a55; --good-bg:#e2f3ea; --bad:#b3261e; --bad-bg:#fbe6e3; --warn:#a35d00; --warn-bg:#fdf0d9;
+  --f-ui:"Instrument Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --f-num:"Instrument Sans","Segoe UI",system-ui,Arial,sans-serif;
+  --f-disp:"Bricolage Grotesque","Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --r:14px;
+  --shadow:0 1px 1px rgba(40,28,12,.04),0 2px 6px rgba(40,28,12,.04),0 12px 28px -12px rgba(40,28,12,.10);
+  --shadow-hi:0 2px 4px rgba(40,28,12,.06),0 18px 40px -14px rgba(40,28,12,.22);
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+:root{--f-disp:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;--ease:cubic-bezier(.22,.8,.24,1)}
+[data-theme="warm"] body{font-family:var(--f-ui);background:
+  radial-gradient(900px 360px at 92% -120px,rgba(242,180,65,.16),transparent 70%),
+  radial-gradient(700px 300px at -10% 110%,rgba(29,76,143,.06),transparent 70%),var(--bg);background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;letter-spacing:.003em}
+#pageTitle{font-family:var(--f-disp);font-weight:700;letter-spacing:-.015em}
+.panel .ph h2{font-family:var(--f-disp);font-weight:650;letter-spacing:-.01em}
+.x-h3{font-family:var(--f-disp);font-weight:650;font-size:18px;letter-spacing:-.01em;margin:22px 2px 10px;color:var(--ink)}
+
+/* rail */
+[data-theme="warm"] #rail{background:linear-gradient(185deg,#1a2747 0%,#141d35 55%,#10182c 100%);position:relative}
+[data-theme="warm"] #rail::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--saffron),#c8102e 60%,transparent);opacity:.75}
+#rail .brand{font-family:var(--f-disp)}
+#rail .nav{transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+#rail .nav svg{transition:transform .35s var(--ease),color .25s}
+#rail .nav:hover svg{transform:translateX(2px) rotate(-8deg) scale(1.1)}
+#rail .nav:hover{transform:translateX(2px)}
+[data-theme="warm"] #rail .nav[aria-current="page"]{background:linear-gradient(90deg,#ffffff,#fbf6ee);color:#141d35;box-shadow:inset 3px 0 0 var(--saffron),0 6px 18px -8px rgba(0,0,0,.45)}
+#rail .nav[aria-current="page"] svg path{stroke-dasharray:90;stroke-dashoffset:0;animation:x-draw .9s var(--ease) both}
+@keyframes x-draw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+.bnav button svg{transition:transform .3s var(--ease)}
+.bnav button[aria-current="page"] svg{transform:translateY(-2px) scale(1.08)}
+
+/* top bar + live chip */
+[data-theme="warm"] .topbar{background:rgba(250,247,243,.78);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.x-live{display:inline-flex;align-items:center;gap:9px;margin:0 8px;padding:5px 12px 5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer;line-height:1.2;text-align:left;transition:box-shadow .3s var(--ease),border-color .3s}
+.x-live:hover{box-shadow:var(--shadow);border-color:var(--line-2)}
+.x-live small{display:block;color:var(--muted);font-size:11px}
+.x-live b.ok{color:var(--good)} .x-live b.w{color:var(--warn)}
+.x-live .dot,.x-livedot::before{width:9px;height:9px;border-radius:50%;background:#1fa36b;box-shadow:0 0 0 0 rgba(31,163,107,.55);animation:x-pulse 2.2s infinite;flex:none}
+.x-live .dot.w{background:var(--saffron);box-shadow:0 0 0 0 rgba(232,137,12,.55)}
+.x-live.fresh{border-color:#9fd8bd;background:#f2fbf6}
+@keyframes x-pulse{0%{box-shadow:0 0 0 0 rgba(31,163,107,.5)}70%{box-shadow:0 0 0 8px rgba(31,163,107,0)}100%{box-shadow:0 0 0 0 rgba(31,163,107,0)}}
+.x-livedot{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.x-livedot::before{content:"";display:inline-block}
+@media (max-width:900px){.x-live small{display:none}.x-live{margin:0 4px;padding:4px 9px}}
+@media (max-width:620px){.x-live span{display:none}}
+
+/* period bar + tabs */
+[data-theme="warm"] .x-pbar{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.x-pbar .x-plab{font-family:var(--f-disp);font-size:17px;letter-spacing:-.01em}
+.seg button{transition:background .25s var(--ease),color .25s,border-color .25s,box-shadow .25s}
+[data-theme="warm"] .seg button[aria-pressed="true"]{box-shadow:0 4px 12px -6px rgba(20,29,53,.6)}
+.x-subtabs button{position:relative;transition:color .2s}
+.x-subtabs button::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--saffron),var(--marigold));transform:scaleX(0);transition:transform .35s var(--ease)}
+.x-subtabs button[aria-current="true"]{border-bottom-color:transparent}
+.x-subtabs button[aria-current="true"]::after,.x-subtabs button:hover::after{transform:scaleX(1)}
+.x-subtabs button:hover::after{opacity:.45}
+.x-subtabs button[aria-current="true"]::after{opacity:1}
+
+/* cards */
+.x-card{overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+.x-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--cy),var(--saffron));transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.x-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi)}
+.x-card:hover::before,.x-card.on::before{transform:scaleX(1)}
+.x-card .v{font-family:var(--f-disp);font-size:31px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.x-card .l{font-weight:600}
+.x-card .bar i{background:linear-gradient(90deg,var(--cy),#3f74c2);transition:width .9s var(--ease)}
+.x-chip{letter-spacing:.01em}
+.x-agecard.warn{box-shadow:inset 3px 0 0 #e5862a,var(--shadow)} .x-agecard.bad{box-shadow:inset 3px 0 0 var(--bad),var(--shadow)}
+.x-agecard.bad .v{color:var(--bad)}
+
+/* panels + tables */
+.panel{transition:box-shadow .35s var(--ease)}
+.panel:hover{box-shadow:var(--shadow-hi)}
+[data-theme="warm"] table.t tbody tr{transition:background .15s}
+[data-theme="warm"] table.t tbody tr:hover td{background:#fbf5ea}
+table.t td.x-best{background:var(--good-bg)!important;color:var(--good)} table.t td.x-best b{color:var(--good)}
+table.t td.x-worst{background:var(--bad-bg)!important;color:var(--bad)} table.t td.x-worst b{color:var(--bad)}
+table.t td.x-rocol{background:var(--surface-2)}
+.x-samx table.t td{white-space:nowrap}
+
+/* sales areas page */
+.x-sacards{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1200px){.x-sacards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.x-sacard{cursor:pointer}
+.x-rank{font-family:var(--f-disp);font-weight:700;color:var(--saffron)!important;font-size:15px}
+.x-sabar{display:flex;height:7px;border-radius:5px;overflow:hidden;margin:10px 0 6px;background:var(--surface-3)}
+.x-sabar i.up{background:linear-gradient(90deg,#2a9d72,#127a55)} .x-sabar i.dn{background:linear-gradient(90deg,#d8574f,#b3261e)}
+.x-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1300px){.x-g3{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:760px){.x-g3{grid-template-columns:1fr}}
+.x-sawords{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.x-sawords>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.x-sawords p{margin:6px 0 0;font-size:13px;line-height:1.45}
+.x-agebar{position:static}
+
+/* the entrance: cards and panels rise in turn, charts draw from the left */
+@keyframes x-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes x-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.x-in .x-cards>*,.x-in>.panel,.x-in>.x-g2>.panel,.x-in>.x-g3>.panel,.x-in .x-pbar,.x-in .x-subtabs{animation:x-rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms)}
+.x-in svg.x-svg,.x-in .chart svg{animation:x-reveal 1.1s var(--ease) both;animation-delay:.25s}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{.x-live{display:none}.x-in *{animation:none!important}}
 </style>
 <script id="x10-js">
 /* ============================================================
@@ -13066,7 +13182,7 @@ function distMonths(m, code, P) {
 var OV = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB (₹ lakh)', ['arb', 'arbP']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
 PAGES.overview = function () {
   var P = period(); if (!ready(P)) return subBar('overview') + loading(P);
-  var h = subBar('overview') + periodBar(P) + errNote();
+  var h = subBar('overview') + periodBar(P) + errNote() + (A.checksStrip ? A.checksStrip() : '');
   var top = ['tot', 'dom', 'nd', 'n10', 'ekyc', 'mi'];
   h += '<div class="x-cards">' + top.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="' + goOf(k) + '" data-xmk='); }).join('') + card(M('arb'), figs(M('arb'), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="xArb" data-xmk=') + '</div>';
   // scorecard: every parameter, one line each
@@ -13463,9 +13579,222 @@ PAGES.brief = function () {
 };
 
 /* ================= menu ================= */
+/* ================= v11 (20 Dec 2026, Tufiel): sales areas side by side, live booking ageing ================= */
+
+/* ---------- Sales areas — every parameter side by side ---------- */
+var SAK = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd', 'nvDom']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB', ['arb', 'arbP', 'arbN']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
+var SAKEY = ['tot', 'dom', 'nd', 'k19', 'ftr5', 'n10', 'ekyc', 'mi', 'arb', 'ref'];
+function saMatrix(P) {
+  var rows = [];
+  SAK.forEach(function (g) { g[1].forEach(function (k) {
+    var m = M(k); if (!m) return;
+    var r = { grp: g[0], k: k, m: m, name: sh(m), ro: figs(m, 'ro', HOME, P), sa: {} };
+    SAS.forEach(function (sa) { r.sa[sa] = figs(m, 'sa', HOME + '|' + sa, P); });
+    if (r.ro.cy == null && r.ro.ly == null) return;
+    // rank by growth (best = 1) and by achievement
+    var byG = SAS.filter(function (sa) { return r.sa[sa].g != null; }).sort(function (a, b) { return r.sa[b].g - r.sa[a].g; });
+    var byA = SAS.filter(function (sa) { return r.sa[sa].ach != null; }).sort(function (a, b) { return r.sa[b].ach - r.sa[a].ach; });
+    r.rg = {}; byG.forEach(function (sa, i) { r.rg[sa] = i + 1; }); r.nG = byG.length;
+    r.ra = {}; byA.forEach(function (sa, i) { r.ra[sa] = i + 1; }); r.nA = byA.length;
+    rows.push(r);
+  }); });
+  return rows;
+}
+function saScore(rows) {
+  var sc = {}; SAS.forEach(function (sa) { sc[sa] = { sa: sa, best: 0, worst: 0, up: 0, dn: 0, rs: 0, rn: 0, best1: [], worst1: [] }; });
+  rows.forEach(function (r) {
+    SAS.forEach(function (sa) {
+      var g = r.sa[sa].g, k = r.rg[sa]; if (g == null) return;
+      if (g > 0) sc[sa].up++; else if (g < 0) sc[sa].dn++;
+      if (k) { sc[sa].rs += k; sc[sa].rn++; }
+      if (k === 1 && r.nG > 1) { sc[sa].best++; sc[sa].best1.push(r.name); }
+      if (k === r.nG && r.nG > 1) { sc[sa].worst++; sc[sa].worst1.push(r.name); }
+    });
+  });
+  var list = SAS.map(function (sa) { var o = sc[sa]; o.avg = o.rn ? o.rs / o.rn : null; return o; }).sort(function (a, b) { return (a.avg == null) - (b.avg == null) || a.avg - b.avg; });
+  list.forEach(function (o, i) { o.pos = i + 1; });
+  return list;
+}
+function saMonthLines(m, P) {
+  var a = fyS(P.T), cats = [], ser = SAS.map(function (sa, i) { return { name: cap(sa), color: (A.SA_COLOR && A.SA_COLOR[sa]) || ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'][i], pts: [], w: 2.6 }; });
+  var mo = a.slice(0, 7);
+  while (mo <= P.T.slice(0, 7)) {
+    var f = mo + '-01', t = mEnd(f); if (t > P.T) t = P.T;
+    SAS.forEach(function (sa, i) { var x = sum(m, 'sa', HOME + '|' + sa, f, t), ly = sum(m, 'sa', HOME + '|' + sa, lyOf(f), lyOf(t)); var y = isPct(m) ? x : growth(m, x, ly); ser[i].pts.push({ x: f, y: y }); });
+    cats.push(f); var y0 = +mo.slice(0, 4), n = +mo.slice(5, 7) + 1; if (n > 12) { y0++; n = 1; } mo = y0 + '-' + p2(n);
+  }
+  return A.lines(ser, { h: 260, zero: true, yf: function (x) { return isPct(m) ? fmt(x, 1) + '%' : (x > 0 ? '+' : '') + fmt(x, 0) + '%'; }, xf: function (d) { return MON[+d.slice(5, 7) - 1]; } });
+}
+PAGES.xSa = function () {
+  var P = period(); if (!ready(P)) return subBar('xSa') + loading(P);
+  var view = S.ui.xsaV || 'g', focus = S.ui.xsaF || '';
+  var rows = saMatrix(P), score = saScore(rows);
+  var h = subBar('xSa') + periodBar(P) + errNote();
+  // one card per sales area: its place on the whole scorecard
+  h += '<div class="x-cards x-sacards" data-xsa>' + score.map(function (o) {
+    var t = figs(M('tot'), 'sa', HOME + '|' + o.sa, P), d = figs(M('dom'), 'sa', HOME + '|' + o.sa, P);
+    return '<div class="x-card x-sacard' + (focus === o.sa ? ' on' : '') + '" data-xsaf="' + esc(o.sa) + '" tabindex="0"><div class="l">' + esc(cap(o.sa)) + ' <span class="x-rank">#' + o.pos + '</span></div>' +
+      '<div class="v">' + fmt(t.cy, 0) + '<small>MT</small></div><div class="c">' + chip(M('tot'), t.g) + ' total LPG · domestic ' + chip(M('dom'), d.g) + '</div>' +
+      '<div class="x-sabar" title="Parameters up and down against ' + esc(P.vs) + '"><i class="up" style="flex:' + o.up + '"></i><i class="dn" style="flex:' + o.dn + '"></i></div>' +
+      '<div class="s"><span><b>' + o.up + '</b> up · <b>' + o.dn + '</b> down</span><span>best on <b>' + o.best + '</b> · last on <b>' + o.worst + '</b></span></div></div>';
+  }).join('') + '</div>';
+  h += '<p class="x-note">Place = average growth rank across every parameter (1 = grew the most). Click a sales area to see its distributors below.</p>';
+  // the matrix
+  var segs = [['g', 'Growth vs ' + (P.cmpName === 'Last month' ? 'last month' : 'last year')], ['v', 'Actual'], ['s', 'Share of RO'], ['a', 'Target achieved']];
+  var cols = [{ k: 'grp', l: 'Area', get: function (r) { return r.grp; } }, { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-go="' + goOf(r.k) + '">' + esc(r.name) + '</a>' + (unit(r.m) ? ' <span class="muted small">' + esc(unit(r.m)) + '</span>' : ''); } }];
+  SAS.forEach(function (sa) {
+    cols.push({ k: sa, l: cap(sa), num: true, n: 1,
+      get: function (r) { var f = r.sa[sa]; return view === 'g' ? f.g : view === 'a' ? f.ach : view === 's' ? (r.ro.cy && f.cy != null && !isPct(r.m) ? f.cy / r.ro.cy * 100 : null) : f.cy; },
+      fmt: function (r, x) {
+        var f = r.sa[sa], main = view === 'g' ? gtxt(r.m, x) : view === 'a' ? (x == null ? '—' : fmt(x, 0) + '%') : view === 's' ? (x == null ? '—' : fmt(x, 1) + '%') : fv(r.m, x);
+        var sub = view === 'v' ? gtxt(r.m, f.g) : fv(r.m, f.cy);
+        return '<b>' + main + '</b><br><span class="muted small">' + sub + '</span>';
+      },
+      cls: function (r) { var k = view === 'a' ? r.ra[sa] : r.rg[sa], n = view === 'a' ? r.nA : r.nG; return k === 1 && n > 1 ? 'x-best' : k === n && n > 1 ? 'x-worst' : ''; } });
+  });
+  cols.push({ k: 'ro', l: 'Lucknow RO', num: true, n: 1, get: function (r) { return view === 'g' ? r.ro.g : view === 'a' ? r.ro.ach : view === 's' ? 100 : r.ro.cy; },
+    fmt: function (r, x) { var main = view === 'g' ? gtxt(r.m, x) : view === 'a' ? (x == null ? '—' : fmt(x, 0) + '%') : view === 's' ? '100%' : fv(r.m, x); return '<b>' + main + '</b><br><span class="muted small">' + (view === 'v' ? gtxt(r.m, r.ro.g) : fv(r.m, r.ro.cy)) + '</span>'; }, cls: function () { return 'x-rocol'; } });
+  h += H.panel('Every parameter — sales areas side by side', '<div class="toolbar">' + H.seg('xsaV', segs, view) + '<span class="small muted">Green = best of the five, red = last. Second line: this period’s figure' + (view === 'v' ? ' growth' : '') + '.</span></div>' +
+    '<div class="x-heat x-samx">' + A.tableBlock('xsaMx', { search: false, title: 'Sales areas side by side ' + P.label, file: 'LLRO_sales_areas_side_by_side_' + P.F + '_' + P.T, cols: cols, rows: rows }) + '</div>', esc(P.label), null, true);
+  // small multiples: each key parameter by sales area
+  h += '<h3 class="x-h3">Each parameter by sales area</h3><div class="x-g3">' + SAKEY.map(function (k) { var m = M(k); if (!m) return ''; return H.panel(esc(sh(m)) + (unit(m) ? ' <span class="muted small">' + esc(unit(m)) + '</span>' : ''), saChart(m, P), null, '<a href="#" class="small" data-go="' + goOf(k) + '">Open</a>'); }).join('') + '</div>';
+  // month by month growth, the five sales areas as lines
+  var lm = S.ui.xsaL || 'dom', lmM = M(lm) || M('dom');
+  var fyMk = HI.monthsOf(fyS(P.T), P.T), lyMk = HI.monthsOf(lyOf(fyS(P.T)), lyOf(P.T)), okL = HI.need(P.mks.concat(fyMk, lyMk), 'xSa');
+  h += H.panel('Growth month by month — the five sales areas', '<div class="x-mchips" data-xmgrp="xsaL">' + SAKEY.map(function (k) { var m = M(k); return m ? '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === lm) + '">' + esc(sh(m)) + '</button>' : ''; }).join('') + '</div>' + (okL ? saMonthLines(lmM, P) : '<p class="x-empty">Reading the months of the year…</p>'),
+    (isPct(lmM) ? sh(lmM) + ' each month' : 'Growth of ' + sh(lmM) + ' against the same month last year') + ' · FY ' + fyS(P.T).slice(0, 4) + '-' + String(+fyS(P.T).slice(2, 4) + 1));
+  // best and last on each parameter, in words
+  h += H.panel('Where each sales area leads and lags', '<div class="x-sawords">' + score.map(function (o) {
+    return '<div><b>' + esc(cap(o.sa)) + '</b> <span class="muted small">place ' + o.pos + '</span><p>' + (o.best1.length ? '<span class="x-chip up">best</span> ' + esc(o.best1.join(', ')) : '<span class="muted">Not first on any parameter.</span>') + '</p><p>' + (o.worst1.length ? '<span class="x-chip dn">last</span> ' + esc(o.worst1.join(', ')) : '<span class="muted">Not last on any parameter.</span>') + '</p></div>';
+  }).join('') + '</div>', esc(P.label));
+  // distributors of the chosen sales area
+  if (focus) {
+    var fm = S.ui.xsaM || 'dom', fmM = M(fm) || M('dom');
+    S.ui['xsaD' + fm + 'Sa'] = focus;
+    h += H.panel(esc(cap(focus)) + ' — distributors', '<div class="x-mchips" data-xmgrp="xsaM">' + SAKEY.map(function (k) { var m = M(k); return m ? '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === fm) + '">' + esc(sh(m)) + '</button>' : ''; }).join('') + '</div>' + distTable(fmM, P, 'xsaD' + fm), esc(sh(fmM)) + ' · ' + esc(P.label), '<button class="btn sm" type="button" data-xsaf="">Close</button>', true);
+  }
+  return h;
+};
+document.addEventListener('click', function (e) {
+  var c = e.target.closest('[data-xsaf]'); if (!c || S.page !== 'xSa') return;
+  e.preventDefault(); var v = c.dataset.xsaf; S.ui.xsaF = S.ui.xsaF === v ? '' : v; A.render();
+  if (S.ui.xsaF) setTimeout(function () { var p = document.querySelectorAll('#view .panel'); var last = p[p.length - 1]; if (last) last.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+}, true);
+
+/* ---------- Live booking ageing (the hourly CDCMS booking-status mail: pending by age, day by day) ---------- */
+var BKX = { d: null, at: 0, busy: false, err: null };
+function bkLoad(force) {
+  if (!A.loadBooking || BKX.busy) return; if (!force && BKX.d && Date.now() - BKX.at < 3 * 60000) return;
+  BKX.busy = true;
+  A.loadBooking(true).then(function (d) { var ch = JSON.stringify(d && d.today && [d.today.date, d.today.hm]) !== JSON.stringify(BKX.d && BKX.d.today && [BKX.d.today.date, BKX.d.today.hm]); BKX.d = d; BKX.err = d ? null : 'none'; if (S.page === 'xAge' && (ch || !BKX.at)) A.render(); })
+    .catch(function (e) { BKX.err = e.message; }).then(function () { BKX.busy = false; BKX.at = Date.now(); });
+}
+function age(o) {
+  if (!o) return null;
+  var any = false, t = 0, b13 = 0, b47 = 0, b8 = 0;
+  for (var i = 1; i <= 8; i++) { var n = o['kn' + i], q = o['kp' + i]; if (n != null || q != null) any = true; var x = (n || 0) + (q || 0); t += x; if (i <= 3) b13 += x; else if (i <= 7) b47 += x; else b8 += x; }
+  if (!any && o.b13 != null) { b13 = o.b13 || 0; b47 = o.b47 || 0; b8 = o.b8 || 0; t = b13 + b47 + b8; any = true; }
+  var p = o.p || 0;
+  if (!any) return { p: p, none: true };
+  return { p: p, t0: Math.max(0, p - t), b13: b13, b47: b47, b8: b8, b4: b47 + b8, pk8: o.kp8 != null ? o.kp8 : null, pc4: p ? (b47 + b8) / p * 100 : null, pc8: p ? b8 / p * 100 : null, d: o.d, r: o.r };
+}
+var AGEC = [['t0', 'Booked today', '#cfd9ea'], ['b13', '1–3 days', '#f2c46b'], ['b47', '4–7 days', '#e5862a'], ['b8', 'Over 7 days', '#b3261e']];
+function ageBars(items, todayLbl) {
+  var W = 720, rowH = 34, L = 120, R = 70, Hh = items.length * rowH + 34, s = '<svg class="x-svg x-agebars" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Pending bookings by age">';
+  items.forEach(function (it, n) {
+    var y = 6 + n * rowH, x = L, tot = AGEC.reduce(function (a, c) { return a + (it.a[c[0]] || 0); }, 0) || 1;
+    s += '<text x="' + (L - 10) + '" y="' + (y + 17) + '" text-anchor="end" class="lab">' + esc(it.label) + '</text>';
+    AGEC.forEach(function (c) { var v = it.a[c[0]] || 0, w = v / tot * (W - L - R); if (w <= 0) return; s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(0, w - 1).toFixed(1) + '" height="22" rx="4" fill="' + c[2] + '"><title>' + esc(it.label + ' — ' + (c[0] === 't0' ? todayLbl : c[1]) + ': ' + fmt(v, 0) + ' (' + fmt(v / tot * 100, 1) + '%)') + '</title></rect>'; if (w > 34) s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + 15) + '" text-anchor="middle" style="fill:' + (c[0] === 'b8' || c[0] === 'b47' ? '#fff' : 'var(--ink)') + ';font-size:11px;font-weight:600">' + fmt(v / tot * 100, 0) + '%</text>'; x += w; });
+    s += '<text x="' + (W - R + 8) + '" y="' + (y + 16) + '" class="val">' + fmt(it.a.p, 0) + '</text>';
+  });
+  var ly = items.length * rowH + 22, lx = L;
+  AGEC.forEach(function (c) { s += '<rect x="' + lx + '" y="' + (ly - 9) + '" width="10" height="10" rx="2" fill="' + c[2] + '"/><text x="' + (lx + 14) + '" y="' + ly + '">' + esc(c[0] === 't0' ? todayLbl : c[1]) + '</text>'; lx += c[0] === 't0' ? 150 : 100; });
+  return s + '</svg>';
+}
+function ageCols(first, cmp) {
+  var red = function (lim) { return function (r, v) { return v == null ? '' : v > lim ? 'cell-b' : v > lim / 2 ? 'cell-w' : ''; }; };
+  var c = first.concat([
+    { k: 'p', l: 'Pending', num: true, n: 0, get: function (r) { return r.a.p; } },
+    { k: 't0', l: 'Booked today', num: true, n: 0, tip: 'Booked since midnight and not yet delivered', get: function (r) { return r.a.t0; } },
+    { k: 'b13', l: '1–3 days', num: true, n: 0, get: function (r) { return r.a.b13; } },
+    { k: 'b47', l: '4–7 days', num: true, n: 0, get: function (r) { return r.a.b47; }, cls: function (r, v) { return v > 0 ? 'cell-w' : ''; } },
+    { k: 'b8', l: 'Over 7 days', num: true, n: 0, get: function (r) { return r.a.b8; }, cls: function (r, v) { return v > 0 ? 'cell-b' : ''; } },
+    { k: 'b4', l: '4 days and older', num: true, n: 0, get: function (r) { return r.a.b4; } },
+    { k: 'pc4', l: '% 4+ days', num: true, n: 1, get: function (r) { return r.a.pc4; }, fmt: function (r, x) { return x == null ? '—' : fmt(x, 1) + '%'; }, cls: red(20) },
+    { k: 'pc8', l: '% over 7 days', num: true, n: 1, get: function (r) { return r.a.pc8; }, fmt: function (r, x) { return x == null ? '—' : fmt(x, 1) + '%'; }, cls: red(4) },
+    { k: 'pk8', l: 'PMUY over 7 days', num: true, n: 0, get: function (r) { return r.a.pk8; } },
+    { k: 'bl', l: 'Backlog days', num: true, n: 1, tip: 'Pending ÷ a whole day’s deliveries (yesterday)', get: function (r) { return r.bl; }, cls: function (r, v) { return v == null ? '' : v > 3 ? 'cell-b' : v > 2 ? 'cell-w' : ''; } }
+  ]);
+  if (cmp) c.push({ k: 'd8', l: 'Over 7 days — change', num: true, n: 0, tip: 'Against ' + cmp, get: function (r) { return r.d8; }, fmt: function (r, x) { return x == null ? '—' : x === 0 ? '0' : (x > 0 ? '+' : '−') + fmt(Math.abs(x), 0); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-dn' : x < 0 ? 'x-up' : ''; } });
+  return c;
+}
+PAGES.xAge = function () {
+  bkLoad(false);
+  var D = BKX.d;
+  var h = subBar('xAge');
+  if (!D) return h + H.panel('Pending bookings by age — live', '<p class="x-empty">' + esc(BKX.err === 'none' ? 'The booking status has not been published yet.' : BKX.err ? 'Could not read the booking status: ' + BKX.err : 'Reading the hourly booking status…') + '</p>');
+  var mode = S.ui.xaV === 'yday' && D.yday ? 'yday' : D.today ? 'today' : 'yday', V = mode === 'today' ? D.today : D.yday;
+  var cmpO = mode === 'today' ? D.same : null, cmpLbl = mode === 'today' && D.same ? 'yesterday at ' + D.same.hm : null;
+  var yd = D.yday && (mode === 'today' ? D.yday : null), ydist = {}; ((mode === 'today' ? D.yday : D.yday) || {}).dist && D.yday.dist.forEach(function (r) { ydist[r.code] = r; });
+  var dayLbl = mode === 'today' ? 'Booked today' : 'Booked that day';
+  var A0 = age(V.ro), C0 = cmpO ? age(cmpO.ro) : null;
+  if (A0.none) return h + H.panel('Pending bookings by age — live', '<p class="note warn">The booking-status mail has no age columns in this snapshot. They come with every new hourly mail.</p>');
+  var segs = []; if (D.today) segs.push(['today', 'Today · to ' + D.today.hm]); if (D.yday) segs.push(['yday', 'Yesterday final · ' + dl(D.yday.date)]);
+  h += '<div class="x-pbar x-agebar"><div class="x-plab">Pending bookings by age<small>' + esc(mode === 'today' ? 'Today, midnight to ' + V.hm + ' · from the hourly CDCMS booking-status mail' : dl(V.date) + ', whole day') + '</small></div>' + H.seg('xaV', segs, mode) +
+    '<span class="x-sp"></span><span class="x-livedot" title="Refreshes by itself when a new hourly mail is published">Live · refreshes itself</span></div>';
+  var dv = function (k) { if (!C0 || C0.none || A0[k] == null || C0[k] == null) return ''; var x = A0[k] - C0[k]; return '<div class="s"><span>' + (x === 0 ? 'same as' : (x > 0 ? '+' : '−') + fmt(Math.abs(x), 0) + ' vs') + ' ' + esc(cmpLbl) + ' (' + fmt(C0[k], 0) + ')</span></div>'; };
+  var kc = function (lbl, v, sub, k, cls) { return '<div class="x-card x-agecard' + (cls ? ' ' + cls : '') + '"><div class="l">' + lbl + '</div><div class="v">' + fmt(v, 0) + '</div><div class="c">' + sub + '</div>' + dv(k) + '</div>'; };
+  h += '<div class="x-cards">' + kc('Pending now', A0.p, 'all bookings not yet delivered', 'p') + kc(dayLbl, A0.t0, fmt(A0.p ? A0.t0 / A0.p * 100 : 0, 1) + '% of pending', 't0') +
+    kc('1–3 days old', A0.b13, fmt(A0.p ? A0.b13 / A0.p * 100 : 0, 1) + '% of pending', 'b13') + kc('4–7 days old', A0.b47, fmt(A0.p ? A0.b47 / A0.p * 100 : 0, 1) + '% of pending', 'b47', 'warn') +
+    kc('Over 7 days old', A0.b8, fmt(A0.pc8, 1) + '% of pending · PMUY ' + fmt(A0.pk8, 0), 'b8', 'bad') + kc('4 days and older', A0.b4, fmt(A0.pc4, 1) + '% of pending', 'b4', 'warn') + '</div>';
+  // by sales area
+  var bl = function (o, base) { var dd = base && base.d; return dd ? (o.p || 0) / dd : null; };
+  var sr = SAS.map(function (sa) { var o = V.sa[sa] || {}, a = age(o), c = cmpO && cmpO.sa[sa] ? age(cmpO.sa[sa]) : null; return { name: cap(sa), sa: sa, a: a, bl: bl(o, D.yday && D.yday.sa[sa]), d8: c && !c.none ? a.b8 - c.b8 : null }; });
+  var roRow = { name: 'Lucknow RO', a: A0, bl: bl(V.ro, D.yday && D.yday.ro), d8: C0 && !C0.none ? A0.b8 - C0.b8 : null };
+  h += '<div class="x-g2">' + H.panel('Age of pending bookings — sales areas', ageBars(sr.map(function (r) { return { label: r.name, a: r.a }; }).concat([{ label: 'Lucknow RO', a: A0 }]), dayLbl), 'Share of each sales area’s pending bookings by age; the figure at the end is the number pending.') +
+    H.panel('Bookings over 7 days old — sales areas', pairBars(sr.map(function (r) { return { label: r.name, cy: r.a.b8, ly: cmpO && cmpO.sa[r.sa] ? age(cmpO.sa[r.sa]).b8 : null }; }).sort(function (a, b) { return (b.cy || 0) - (a.cy || 0); }), { k: 'b8', u: 'nos', dec: 0 }), cmpLbl ? 'Bar = now, thin bar = ' + esc(cmpLbl) : null) + '</div>';
+  var cols = ageCols([{ k: 'name', l: 'Sales area' }], cmpLbl);
+  h += H.panel('Sales areas — pending bookings by age', A.tableBlock('xaSa', { search: false, title: 'Pending booking ageing — sales areas ' + V.date + ' ' + V.hm, file: 'LLRO_booking_ageing_SA_' + V.date, cols: cols, rows: sr, sort: { k: 'b8', dir: 'desc' }, foot: cols.map(function (c, i) { if (!i) return '<b>Lucknow RO</b>'; var x = c.get(roRow); return c.fmt ? c.fmt(roRow, x) : x == null ? '—' : fmt(x, c.n || 0); }) }), esc(mode === 'today' ? 'Today to ' + V.hm : dl(V.date)), null, true);
+  // distributors
+  var saF = S.ui.xaSa || '';
+  var dr = (V.dist || []).filter(function (r) { return !saF || r.sa === saF; }).map(function (r) {
+    var a = age(r), y = ydist[r.code], ya = y && mode === 'today' ? age(y) : null;
+    return { code: r.code, name: tc(r.name), sa: cap(r.sa), a: a, bl: y && y.d ? (r.p || 0) / y.d : null, d8: ya && !ya.none ? a.b8 - ya.b8 : null };
+  });
+  var n8 = dr.filter(function (r) { return r.a.b8 > 0; }).length, n4 = dr.filter(function (r) { return r.a.b4 > 0; }).length;
+  var dcols = ageCols([{ k: 'name', l: 'Distributor', fmt: function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(r.name) + '</a> <span class="muted small">' + esc(r.code) + '</span>'; } }, { k: 'sa', l: 'Sales area' }], mode === 'today' && D.yday ? 'yesterday’s final' : null);
+  h += H.panel('Distributors — pending bookings by age', '<div class="toolbar">' + H.seg('xaSa', [['', 'All sales areas']].concat(SAS.map(function (s) { return [s, cap(s)]; })), saF) + '</div>' +
+    A.tableBlock('xaDist', { title: 'Pending booking ageing — distributors ' + V.date + ' ' + V.hm, file: 'LLRO_booking_ageing_distributors_' + V.date, cols: dcols, rows: dr, sort: { k: 'b8', dir: 'desc' }, stick: true }),
+    dr.length + ' distributors · ' + n8 + ' with bookings over 7 days old · ' + n4 + ' with bookings 4 days or older. Sorted by over 7 days.', null, true);
+  // through today, and day by day
+  if (mode === 'today' && D.today.trend && D.today.trend.length > 1) {
+    var tr = D.today.trend.filter(function (t) { return t.ro && t.ro.b8 != null; });
+    if (tr.length > 1) h += H.panel('Through today — Lucknow RO', A.lines([{ name: '4–7 days', color: '#e5862a', pts: tr.map(function (t) { return { x: t.hm, y: t.ro.b47 }; }), w: 2.6 }, { name: 'Over 7 days', color: '#b3261e', pts: tr.map(function (t) { return { x: t.hm, y: t.ro.b8 }; }), w: 3 }], { h: 220, xf: function (x) { return x; } }), 'Each hourly mail');
+  }
+  var days = (D.days || []).filter(function (x) { return x.ro && x.ro.b8 != null; });
+  if (days.length) {
+    h += H.panel('Day by day — Lucknow RO at the end of each day', (days.length > 1 ? A.lines([{ name: '1–3 days', color: '#f2c46b', pts: days.map(function (x) { return { x: x.date, y: x.ro.b13 }; }), w: 2 }, { name: '4–7 days', color: '#e5862a', pts: days.map(function (x) { return { x: x.date, y: x.ro.b47 }; }), w: 2.6 }, { name: 'Over 7 days', color: '#b3261e', pts: days.map(function (x) { return { x: x.date, y: x.ro.b8 }; }), w: 3 }], { h: 240 }) : '') +
+      A.tableBlock('xaDays', { search: false, title: 'Pending booking ageing — day by day', file: 'LLRO_booking_ageing_days', cols: [{ k: 'date', l: 'Day', fmt: function (r) { return esc(dl(r.date)) + (r.hm && r.hm !== '24:00' ? ' <span class="muted small">to ' + esc(r.hm) + '</span>' : ''); } }, { k: 'p', l: 'Pending', num: true, n: 0 }, { k: 'b13', l: '1–3 days', num: true, n: 0 }, { k: 'b47', l: '4–7 days', num: true, n: 0 }, { k: 'b8', l: 'Over 7 days', num: true, n: 0 }, { k: 'pc8', l: '% over 7 days', num: true, n: 1, fmt: function (r, x) { return x == null ? '—' : fmt(x, 1) + '%'; } }].concat(SAS.map(function (sa) { return { k: 's' + sa, l: cap(sa) + ' >7 d', num: true, n: 0 }; })),
+        rows: days.slice().reverse().map(function (x) { var o = { date: x.date, hm: x.hm, p: x.ro.p, b13: x.ro.b13, b47: x.ro.b47, b8: x.ro.b8, pc8: x.ro.p ? x.ro.b8 / x.ro.p * 100 : null }; SAS.forEach(function (sa) { o['s' + sa] = x.sa && x.sa[sa] ? x.sa[sa].b8 : null; }); return o; }) }), null, null, true);
+  }
+  // all India
+  if (V.india && V.india.length) {
+    var ir = V.india.map(function (x) { return { ro: tc(x.ro), zone: tc(String(x.zone || '').replace(/^LPG\s*-\s*/i, '')), home: /lucknow/i.test(x.ro), a: age(x) }; }).filter(function (x) { return x.a && !x.a.none && x.a.p; });
+    var byP = ir.slice().sort(function (a, b) { return a.a.pc8 - b.a.pc8; }); byP.forEach(function (x, i) { x.rk = i + 1; });
+    var me = ir.filter(function (x) { return x.home; })[0];
+    h += H.panel('All India — every RO by share over 7 days', A.tableBlock('xaIndia', { title: 'Pending booking ageing — all ROs ' + V.date + ' ' + V.hm, file: 'Booking_ageing_all_ROs_' + V.date, stick: true,
+      cols: [{ k: 'rk', l: 'Rank', num: true, n: 0 }, { k: 'ro', l: 'RO' }, { k: 'zone', l: 'Zone' }, { k: 'p', l: 'Pending', num: true, n: 0, get: function (r) { return r.a.p; } }, { k: 'b4', l: '4 days and older', num: true, n: 0, get: function (r) { return r.a.b4; } }, { k: 'b8', l: 'Over 7 days', num: true, n: 0, get: function (r) { return r.a.b8; } }, { k: 'pc4', l: '% 4+ days', num: true, n: 1, get: function (r) { return r.a.pc4; }, fmt: function (r, x) { return x == null ? '—' : fmt(x, 1) + '%'; } }, { k: 'pc8', l: '% over 7 days', num: true, n: 1, get: function (r) { return r.a.pc8; }, fmt: function (r, x) { return x == null ? '—' : fmt(x, 1) + '%'; } }],
+      rows: byP, sort: { k: 'rk', dir: 'asc' }, rowCls: function (r) { return r.home ? 'x-home' : /north central/i.test(r.zone) ? 'x-zone' : ''; } }),
+      me ? 'Lucknow RO is ' + me.rk + ' of ' + byP.length + ' ROs (1 = the smallest share of bookings over 7 days old).' : null, null, true);
+  }
+  h += '<p class="x-note">"Booked today" = booked since midnight and still pending (the mail gives the age of the older bookings day by day: 1 day … 7 days, over 7 days). The daily ageing report with 8–14, 15–21 and over 21 days is under “Pending booking report”.</p>';
+  return h;
+};
+
 var GROUPS = [
-  ['overview', 'Overview', 'overview', [['overview', 'Summary'], ['aop', 'Targets (AOP)']], 'Summary'],
-  ['live', 'Live today', 'kpi', [['live', 'Live today'], ['booking', 'Booking status']], 'Summary'],
+  ['overview', 'Overview', 'overview', [['overview', 'Summary'], ['aop', 'Targets (AOP)'], ['command', 'Command centre'], ['kpi', 'KPI deep dive'], ['period', 'Period & history'], ['trends', 'Trends & date range']], 'Summary'],
+  ['xSa', 'Sales areas', 'sa', [['xSa', 'Side by side'], ['sa', 'Sales area dashboard']], 'Summary'],
+  ['live', 'Live today', 'kpi', [['live', 'Live today']], 'Summary'],
   ['xDom', 'Domestic 14.2 kg', 'sales', [['xDom', 'Domestic 14.2 kg']], 'Sales'],
   ['x5d', '5 kg domestic', 'sales', [['x5d', '5 kg domestic']], 'Sales'],
   ['xNd', 'ND packed', 'sales', [['xNd', 'ND packed sales']], 'Sales'],
@@ -13476,23 +13805,23 @@ var GROUPS = [
   ['sales', 'All products', 'trends', [['sales', 'All products']], 'Sales'],
   ['xStock', 'Stock position', 'book', [['xStock', 'Stock with distributors'], ['cyl', 'Cylinder stock report']], 'Stock'],
   ['rec', 'Stock recovery', 'rec', [['rec', 'Stock recovery']], 'Stock'],
-  ['book', 'Bookings & backlog', 'book', [['book', 'Bookings & stock'], ['repPb', 'Pending booking report']], 'Stock'],
+  ['xAge', 'Bookings & ageing', 'book', [['xAge', 'Ageing — live'], ['booking', 'Booking status'], ['book', 'Bookings & stock'], ['repPb', 'Pending booking report']], 'Stock'],
   ['xEkyc', 'e-KYC', 'ekyc', [['xEkyc', 'Performance'], ['ekyc', 'Coverage & pending'], ['repEkyc', 'Distributor report']], 'Customers & safety'],
   ['xMi', 'MI & safety', 'mi', [['xMi', 'Performance'], ['mi', 'Coverage & exceptions'], ['repMi', 'Distributor report']], 'Customers & safety'],
   ['dac', 'Deliveries & DAC', 'dac', [['dac', 'Deliveries & DAC']], 'Customers & safety'],
   ['digital', 'HP Pay & digital', 'digital', [['digital', 'HP Pay & digital']], 'Customers & safety'],
   ['xArb', 'ARB', 'arb', [['xArb', 'Performance'], ['arb', 'Orders, hose & vendors'], ['arbstk', 'Stock by item']], 'ARB'],
-  ['cmp', 'Zone & All-India', 'national', [['cmp', 'RO comparison'], ['tracker', 'Market share (LPG Tracker)']], 'Comparison'],
-  ['xDist', 'Distributors', 'dist', [['xDist', 'Scorecard'], ['card', 'Report card']], 'Comparison'],
+  ['cmp', 'Zone & All-India', 'national', [['cmp', 'RO comparison'], ['national', 'All-India & NCZ'], ['tracker', 'Market share (LPG Tracker)']], 'Comparison'],
+  ['xDist', 'Distributors', 'dist', [['xDist', 'Scorecard'], ['dist', 'Distributor dashboard'], ['card', 'Report card']], 'Comparison'],
   ['insp', 'Inspection & MDG', 'insp', [['insp', 'Inspection status'], ['inspPlan', 'Inspection plan'], ['mdg', 'MDG cases'], ['mdgReg', 'MDG register'], ['inspRecon', 'Reports received'], ['distList', 'Distributor list'], ['mail', 'E-mail distributors']], 'Inspection'],
   ['admin', 'Setup', 'admin', [['admin', 'Upload & setup', 1], ['checks', 'Data checks'], ['builder', 'Report builder']], 'Owner']
 ];
 var GI = {}, OF = {};
 GROUPS.forEach(function (g) { GI[g[0]] = { id: g[0], label: g[1], icon: g[2], sub: g[3] }; g[3].forEach(function (s) { OF[s[0]] = g[0]; A.PAGE_TITLE[s[0]] = g[1] + (g[3].length > 1 ? ' · ' + s[1] : ''); }); if (A.ICON && !A.ICON[g[0]]) A.ICON[g[0]] = A.ICON[g[2]] || A.ICON.kpi; });
-if (A.ICON) { A.ICON.xArb = A.ICON.arb; ['xDom', 'x5d', 'xNd', 'x19', 'xFtl', 'xFtr'].forEach(function (k) { A.ICON[k] = A.ICON.sales; }); A.ICON.xStock = A.ICON.cyl || A.ICON.book; }
-var REDIRECT = { command: 'overview', ask: 'overview', kpi: 'overview', sa: 'overview', dist: 'xDist', national: 'cmp', period: 'overview', trends: 'overview', sadash: 'overview' };
+if (A.ICON) { A.ICON.xArb = A.ICON.arb; ['xDom', 'x5d', 'xNd', 'x19', 'xFtl', 'xFtr'].forEach(function (k) { A.ICON[k] = A.ICON.sales; }); A.ICON.xStock = A.ICON.cyl || A.ICON.book; A.ICON.xSa = A.ICON.sa || 'M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6'; A.ICON.xAge = 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'; }
+var REDIRECT = { ask: 'overview', sadash: 'sa' };   // 20 Dec 2026 (Tufiel: "earlier version had all data and much more comparisons"): the older pages are back as sub-tabs
 // sub pages that were whole pages keep their own drawing; the sub-tab bar goes on top
-GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|xArb|cmp|xDist|brief|xDom|x5d|xNd|x19|xFtl|xFtr|xNvNd|xNvDom)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
+GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|xArb|cmp|xDist|brief|xDom|x5d|xNd|x19|xFtl|xFtr|xNvNd|xNvDom|xSa|xAge)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
 // the All-India page's "Open LPG Tracker" note is not needed inside the group
 A.NAV.length = 0;
 GROUPS.forEach(function (g) { var sec = A.NAV.filter(function (s) { return s[0] === g[4]; })[0]; if (!sec) { sec = [g[4], []]; A.NAV.push(sec); } sec[1].push([g[0], g[1]]); });
@@ -13537,8 +13866,90 @@ setInterval(officialMail, 5000); officialMail();
 
 /* the older detail pages added their own "day, month and FY" and "History" blocks on top: the Performance tab now shows
    these (with last year's whole month), so they are dropped where a Performance tab exists */
-['ekyc', 'mi', 'navya', 'dist', 'sa', 'kpi', 'national'].forEach(function (pg) { if (A.PAGE_KEYS) delete A.PAGE_KEYS[pg]; if (A.PH_KEYS) delete A.PH_KEYS[pg]; });
+['ekyc', 'mi', 'navya'].forEach(function (pg) { if (A.PAGE_KEYS) delete A.PAGE_KEYS[pg]; if (A.PH_KEYS) delete A.PH_KEYS[pg]; });
 A.X10 = { period: period, figs: figs, M: M, GROUPS: GROUPS };
+})(App);
+
+/* ============================================================
+   v11 (20 Dec 2026, Tufiel): "the dashboard should update automatically", "modern dynamic design … icons with some movement".
+   • Keeps itself current: every 3 minutes (while the page is on screen) the history index is read again; when the data
+     server has published new days the page on screen is drawn again in place (same tab, same scroll). The live booking
+     ageing reads the hourly booking file. The data checks of the server are read with it and shown in the live chip.
+   • Look: Bricolage Grotesque for headings and the big figures, Instrument Sans for everything else; one entrance
+     movement when a page opens (cards and panels rise in turn, the big figures count up, charts draw left to right),
+     menu icons that move on hover, a pulsing "live" dot. Nothing moves for people who ask their system for less motion.
+   ============================================================ */
+(function (A) {
+'use strict';
+var S = A.S, HI = A.HIST, esc = A.esc;
+if (!HI) return;
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- fonts ---------- */
+if (!document.getElementById('x11Font')) { var l = document.createElement('link'); l.id = 'x11Font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
+
+/* ---------- keeping itself current ---------- */
+var AR = { sig: null, at: 0, checkedAt: 0, newAt: 0 };
+function idxSig() { var ix = HI.state.idx; return ix ? JSON.stringify(ix.months || {}) + '|' + (ix.at || '') : null; }
+function typing() { var a = document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !a.closest('.x-pbar'); }
+function redraw() { var y = window.scrollY; A.render(); requestAnimationFrame(function () { window.scrollTo(0, y); }); }
+function refresh(force) {
+  if (document.hidden && !force) return;
+  AR.checkedAt = Date.now();
+  HI.loadIdx(true).then(function () {
+    var s = idxSig();
+    if (AR.sig && s && s !== AR.sig) { AR.newAt = Date.now(); if (!typing()) redraw(); }
+    AR.sig = s; live();
+  }).catch(function () { live(); });
+  try { if (A.verifyData) A.verifyData(); } catch (e) {}
+}
+setTimeout(function () { AR.sig = idxSig(); }, 8000);
+setInterval(function () { refresh(false); }, 3 * 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - AR.checkedAt > 60000) refresh(true); });
+// the live booking ageing: every 4 minutes while it is on screen
+setInterval(function () { if (!document.hidden && S.page === 'xAge' && A.loadBooking) A.loadBooking(true).then(function () { redraw(); }).catch(function () {}); }, 4 * 60000);
+
+/* ---------- the live chip in the top bar ---------- */
+function hm(t) { return new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); }
+function live() {
+  var bar = document.querySelector('.topbar-in'); if (!bar) return;
+  var el = document.getElementById('xLive');
+  if (!el) { el = document.createElement('button'); el.id = 'xLive'; el.type = 'button'; el.className = 'x-live'; el.addEventListener('click', function () { refresh(true); }); var t = document.getElementById('pageTitle'); if (t && t.nextSibling) bar.insertBefore(el, t.nextSibling); else bar.appendChild(el); }
+  var D = null; try { D = A.verifyData ? A.verifyData() : null; } catch (e) {}
+  var held = D && D.held ? D.held.length : 0, last = HI.lastDay ? (HI.lastDay('sfy') || HI.lastDay('sf')) : null;
+  var ck = !D ? '' : held ? '<b class="w">' + held + ' report' + (held > 1 ? 's' : '') + ' held back</b>' : '<b class="ok">checks passed</b>';
+  el.innerHTML = '<i class="dot' + (held ? ' w' : '') + '"></i><span>Live' + (last ? ' · data ' + esc(String(A.dLabel ? A.dLabel(last) : last).replace(/ \d{4}$/, '')) : '') + (ck ? ' · ' + ck : '') + '<small>checked ' + hm(AR.checkedAt || Date.now()) + ' · tap to check now</small></span>';
+  el.title = 'The dashboard reads new data by itself every 3 minutes and redraws the page you are on. ' + (D ? (held ? 'The data server held back: ' + D.held.map(function (x) { return x.label; }).join(', ') : 'Every report passed the data server’s checks.') : '');
+  el.classList.toggle('fresh', Date.now() - AR.newAt < 60000);
+}
+setInterval(live, 30000);
+
+/* ---------- one entrance movement when a page opens ---------- */
+var lastKey = '';
+function countUp(el) {
+  var tn = null; for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3 && /\d/.test(el.childNodes[i].nodeValue)) { tn = el.childNodes[i]; break; }
+  if (!tn) return; var txt = tn.nodeValue.trim(), m = /^([−-]?)([\d,]+)(\.(\d+))?(%?)$/.exec(txt); if (!m) return;
+  var neg = !!m[1], dec = m[4] ? m[4].length : 0, val = parseFloat((m[2] + (m[3] || '')).replace(/,/g, '')); if (!isFinite(val) || val === 0) return;
+  var t0 = performance.now(), dur = 700, f = A.fmt;
+  (function step(now) { var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = val * e; tn.nodeValue = (neg ? '−' : '') + (f ? f(v, dec) : v.toFixed(dec)) + m[5]; if (k < 1) requestAnimationFrame(step); else tn.nodeValue = txt; })(t0);
+}
+function enter(v) {
+  if (reduce) return;
+  v.classList.remove('x-in'); void v.offsetWidth; v.classList.add('x-in');
+  var n = 0; [].forEach.call(v.querySelectorAll('.x-cards > *, #view > .panel, #view > .x-g2 > .panel, #view > .x-g3 > .panel, .x-pbar, .x-subtabs'), function (e) { if (n < 18) e.style.setProperty('--i', n++); });
+  [].forEach.call(v.querySelectorAll('.x-card .v, .kc .tv, .tile .tv'), countUp);
+  clearTimeout(enter.t); enter.t = setTimeout(function () { v.classList.remove('x-in'); }, 1600);
+}
+var rp = A.renderPage;
+A.renderPage = function () {
+  rp.apply(this, arguments);
+  var v = document.getElementById('view'); if (!v) return;
+  var full = !!v.querySelector('.x-card, table.t, .kc, .tile, svg'), key = S.page + (full ? ':full' : ':wait');
+  if (full && key !== lastKey) enter(v);
+  lastKey = key;
+  live();
+};
+setTimeout(live, 3000);
 })(App);
 </script>
 <!--x10-end-->
