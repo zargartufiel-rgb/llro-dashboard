@@ -121,3 +121,17 @@ tr.x-zone td{background:#fdf6ea}
 @media print{@page{size:A4;margin:9mm}.x-brief{border:0;padding:0;max-width:none}body.x-print #view::before,body.x-print::before,body.x-print::after{display:none!important;content:none!important}body.x-print{background:#fff!important;padding:0!important;margin:0!important}body.x-print #view{padding:0!important;margin:0!important;max-width:none!important}}
 body.x-print #printHead,#view .x-brief~#printHead,#printHead:has(+ .x-brief){display:none!important}
 @media print{#view:has(.x-brief) #printHead{display:none!important}}
+.x-dl{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.x-dl .btn{background:var(--rail);color:#fff;border-color:var(--rail)}
+.x-mov{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.x-mov h4{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
+.x-mov ol{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px}
+.x-mov li{display:flex;gap:6px;align-items:baseline} .x-mov li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-upT{color:var(--good)} .x-dnT{color:var(--bad)} td.x-warnT{color:var(--warn);font-weight:600} td.x-bold{font-weight:700}
+#rail .navsec{margin-top:10px}
+.x-brief2{margin-top:18px;break-before:page;page-break-before:always}
+.x-brief2 table.sa td small{display:block;margin-left:0}
+.x-brief .bcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.x-brief .bcols h4{margin:0 0 3px;font-size:10.5px;color:#454b58}
+.x-brief .bcols ol{margin:0;padding-left:16px;font-size:10px;display:grid;gap:2px}
+.x-brief .bcols li{display:flex;justify-content:space-between;gap:6px} .x-brief .bcols li i{color:#7a7470;font-style:normal}
