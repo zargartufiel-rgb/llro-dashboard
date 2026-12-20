@@ -12400,6 +12400,10 @@ PAGES.checks = function () {
 
 
 
+
+
+
+
 <!--x10-start-->
 <style id="x10-css">
 /* ============================================================
@@ -12689,6 +12693,10 @@ function arbSum(bk, lvl, key, a, b) {
   for (var day in B) { if (day < a || day > b) continue; var e = B[day]; t += lvl === 'ro' ? (key === HOME ? e.ro : 0) : lvl === 'sa' ? (e.sa[key.split('|')[1]] || 0) : (e.dist[key] || 0); }
   return t;
 }
+XM.ftl5 = { k: 'ftl5', l: '5 kg FTL (new connections sold)', s: '5 kg FTL', u: 'cyl', dec: 0, src: 'sf', f: isum(['FTL5KG'], 200) };
+XM.ftr5 = { k: 'ftr5', l: '5 kg FTR (ND refill, blue)', s: '5 kg FTR', u: 'cyl', dec: 0, src: 'sf', f: isum(['0948149', 'R0948149'], 200) };
+XM.dom5c = { k: 'dom5c', l: '5 kg domestic', s: '5 kg domestic', u: 'cyl', dec: 0, src: 'sf', f: isum(['0949109', 'R0949109'], 200) };
+XM.dom14c = { k: 'dom14c', l: 'Domestic 14.2 kg', s: 'Domestic 14.2 kg', u: 'cyl', dec: 0, src: 'sf', f: function (o) { var a = o['i:0949036'], b = o['i:R0949036']; return a == null && b == null ? null : ((a || 0) + (b || 0)) * 1000 / 14.2; } };
 XM.arb = { k: 'arb', grp: 'ARB', l: 'ARB ORC — portal orders + plant hose billing', s: 'ARB ORC', u: '₹ lakh', dec: 2, src: 'arb', kpi: 'arb', bk: 'tot', f: function () { return null; } };
 XM.arbP = { k: 'arbP', grp: 'ARB', l: 'ARB ORC — portal orders only (like for like with last year)', s: 'Portal orders ORC', u: '₹ lakh', dec: 2, src: 'arb', bk: 'por', f: function () { return null; } };
 XM.arbH = { k: 'arbH', grp: 'ARB', l: 'Suraksha hose billed from the plant (ORC)', s: 'Plant hose ORC', u: '₹ lakh', dec: 2, src: 'arb', bk: 'hose', f: function () { return null; } };
@@ -13055,7 +13063,7 @@ function distMonths(m, code, P) {
 }
 
 /* ---------------- Overview ---------------- */
-var OV = [['Sales (MT)', ['tot', 'dom', 'nd', 'blk', 'k19', 'k5nd']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB (₹ lakh)', ['arb', 'arbP']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
+var OV = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB (₹ lakh)', ['arb', 'arbP']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
 PAGES.overview = function () {
   var P = period(); if (!ready(P)) return subBar('overview') + loading(P);
   var h = subBar('overview') + periodBar(P) + errNote();
@@ -13104,7 +13112,7 @@ function insights(P, ks) {
   if (!out.length) return '';
   return H.panel('What the numbers say', '<ul class="x-ins">' + out.map(function (o) { return '<li class="' + (o.bad ? 'b' : 'g') + '">' + o.s + '</li>'; }).join('') + '</ul>', esc(P.label));
 }
-function goOf(k) { var m = M(k); if (!m) return 'overview'; if (/^(n10|n10n|n10d|k10)$/.test(k)) return 'xNavya'; if (k === 'nvNd') return 'xNvNd'; if (k === 'nvDom') return 'xNvDom'; if (k === 'dom') return 'xDom'; if (k === 'nd') return 'xNd'; if (k === 'k19') return 'x19'; if (k === 'k5nd') return 'xFtr'; if (k === 'ekyc') return 'xEkyc'; if (/^arb/.test(k)) return 'xArb'; if (/^(mi|hose|insp)$/.test(k)) return 'xMi'; if (m.src === 'sf') return 'sales'; if (/^(ref|dacPct|bk|dc|otp|pay)$/.test(k)) return 'dac'; return 'cmp'; }
+function goOf(k) { var m = M(k); if (!m) return 'overview'; if (/^(n10|n10n|n10d|k10)$/.test(k)) return 'xNavya'; if (k === 'nvNd') return 'xNvNd'; if (k === 'nvDom') return 'xNvDom'; if (k === 'dom') return 'xDom'; if (k === 'nd') return 'xNd'; if (k === 'k19') return 'x19'; if (k === 'k5nd' || k === 'ftr5') return 'xFtr'; if (k === 'ftl5') return 'xFtl'; if (k === 'dom5c') return 'x5d'; if (k === 'dom14c') return 'xDom'; if (k === 'ekyc') return 'xEkyc'; if (/^arb/.test(k)) return 'xArb'; if (/^(mi|hose|insp)$/.test(k)) return 'xMi'; if (m.src === 'sf') return 'sales'; if (/^(ref|dacPct|bk|dc|otp|pay)$/.test(k)) return 'dac'; return 'cmp'; }
 function arbCard() {
   var F = S.V && S.V.roF; if (!F || F.arbFy == null) return '';
   var ly = F.arbFyLy, g = ly ? (F.arbFy - ly) / ly * 100 : null;
@@ -13117,7 +13125,8 @@ function arbCard() {
    month targets (RO / SA) and the indent sheet's distributor targets (14.2 kg, 19 kg + Flame Plus). ================= */
 function famItems(test) { var I = (HI.state.idx && HI.state.idx.items) || (window.Parse && Parse.ITEMS) || {}, out = []; for (var c in I) if (test(I[c])) out.push([c, I[c][3] || null, I[c][2]]); return out; }
 var PRODS = {
-  dom: { l: 'Domestic sales', short: 'Domestic', items: function () { return famItems(function (it) { return it[0] === '14' || it[0] === '5dom'; }); }, kpi: 'dom', main: 'MT', stock: '142', tg: [0], tgL: '14.2 kg', tgItems: ['0949036', 'R0949036'] },
+  dom: { l: 'Domestic 14.2 kg', short: 'Domestic 14.2 kg', items: function () { return [['0949036', 14.2, '14.2 kg domestic refill'], ['R0949036', 14.2, '14.2 kg defective return']]; }, kpi: 'dom', kpiNote: 'The month target is for all domestic (14.2 kg + 5 kg); 5 kg domestic is under its own tab.', main: 'MT', stock: '142', tg: [0], tgL: '14.2 kg', tgItems: ['0949036', 'R0949036'] },
+  dom5: { l: '5 kg domestic', short: '5 kg domestic', items: function () { return [['0949109', 5, '5 kg domestic refill'], ['R0949109', 5, '5 kg domestic defective return']]; }, main: 'cyl', stock: '5' },
   nd: { l: 'Non-domestic packed sales', short: 'ND packed', items: function () { return famItems(function (it) { return /^(5nd|19|47|425|35|2|10)$/.test(it[0]); }); }, kpi: 'nd', main: 'MT' },
   k19: { l: '19 kg non-domestic', short: '19 kg ND', items: function () { return famItems(function (it) { return it[0] === '19'; }); }, kpi: 'k19', main: 'cyl', stock: '19', tg: [1, 2], tgL: '19 kg + Flame Plus' },
   ftl5: { l: '5 kg FTL (new connections sold)', short: '5 kg FTL', items: function () { return [['FTL5KG', 5, '5 kg FTL']]; }, main: 'cyl', stock: '5' },
@@ -13247,8 +13256,39 @@ function deep(pid) {
   // 5. day by day and month by month
   if (P.days <= 62) h += H.panel('Day by day — cylinders', dailyTable(pid, mC, P), 'Each day, each sales area · ' + esc(P.cmpName) + ' on the matching day', null, true);
   h += H.panel('Month by month — FY ' + esc(fyLab(P.T)) + ' against FY ' + esc(fyLab(lyOf(P.T))), monthTable(pid, mC, mT, P), 'Cylinders by sales area; last year in full months', null, true);
-  h += '<p class="x-note">' + esc(P0.l) + '. Sales = SAP billing as read from Spotfire item-wise sales (' + P0.items().map(function (x) { return x[0]; }).join(', ') + '). ' + (P.cmpName === 'Last month' ? 'Compared with the same days of last month (nothing last year).' : 'Compared with the same days last year.') + ' Every table exports to Excel; “Download this analysis” puts all of them in one workbook.</p>';
+  if (pid === 'ftl5' || pid === 'ftr5') h += lastBilled(pid, P) + trkCheck(P);
+  h += '<p class="x-note">' + esc(P0.l) + '. ' + (P0.kpiNote ? esc(P0.kpiNote) + ' ' : '') + 'Sales = SAP billing as read from Spotfire item-wise sales (' + P0.items().map(function (x) { return x[0]; }).join(', ') + '). ' + (P.cmpName === 'Last month' ? 'Compared with the same days of last month (nothing last year).' : 'Compared with the same days last year.') + ' Every table exports to Excel; “Download this analysis” puts all of them in one workbook.</p>';
   return h;
+}
+/* when FTL / FTR was last billed (20 Dec 2026: no 5 kg FTL billed since mid-November) */
+function lastBilled(pid, P) {
+  var m = pm(pid, 'cyl'), d = P.E, start = fyS(lyOf(P.E)), last = null, lastV = 0;
+  while (d >= start) { var x = dayV(m, 'ro', HOME, d); if (x && x > 0.5) { last = d; lastV = x; break; } d = add(d, -1); }
+  if (!last) return '<p class="note warn">No ' + esc(PRODS[pid].short) + ' billed since ' + esc(dl(start)) + '.</p>';
+  var gap = Math.round((pd(P.E) - pd(last)) / 864e5);
+  return gap > 3 ? '<p class="note warn">' + esc(PRODS[pid].short) + ' was last billed on ' + esc(dl(last)) + ' (' + fmt(lastV, 0) + ' cylinders) — ' + gap + ' days before the data date.</p>' : '';
+}
+/* the LPG Tracker's APPU (5 kg ND) month figures against the item-wise sales (FTL + FTR + returns) */
+var TRX = { d: null, at: 0, busy: false };
+function trkCheck(P) {
+  if (!TRX.d && !TRX.busy && Date.now() - TRX.at > 60000) { TRX.busy = true; fetch('data/tracker.bin?t=' + Date.now()).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(function (b) { return Store.unpackFile(new Uint8Array(b), S.key); }).then(function (d) { TRX.d = d; }).catch(function () {}).then(function () { TRX.busy = false; TRX.at = Date.now(); if (/^(xFtl|xFtr)$/.test(S.page)) A.render(); }); }
+  var D = TRX.d; if (!D) return '';
+  var C = D.cols, byM = {}; D.rows.forEach(function (a) { var o = {}; C.forEach(function (k, i) { o[k] = a[i]; }); if (o.ro === D.home && o.a === o.b && o.product === 'APPU' && o.cy) byM[o.fy + '-' + p2(((o.a + 2) % 12) + 1)] = o.cy; });
+  var mk = function (c) { return { k: 'tk' + c.join(''), src: 'sf', f: isum(c, 1) }; };
+  var mF = mk(['FTL5KG']), mR = mk(['0948149', 'R0948149']), m2 = mk(['FTL2KG', '2967202']), rows = [], mo = (HI.START || '2025-04-01').slice(0, 7);
+  while (mo <= P.E.slice(0, 7)) {
+    var y = +mo.slice(0, 4), mm = +mo.slice(5, 7), fy = mm >= 4 ? y : y - 1, tk = byM[fy + '-' + mo.slice(5, 7)];
+    if (tk != null) { var a = mo + '-01', e = mEnd(a), f5 = sum(mF, 'ro', HOME, a, e) || 0, r5 = sum(mR, 'ro', HOME, a, e) || 0, k2 = sum(m2, 'ro', HOME, a, e) || 0, iw = f5 + r5 + k2;
+      rows.push({ m: MON[mm - 1] + ' ' + mo.slice(2, 4), f5: f5, r5: r5, k2: k2, iw: iw, tk: tk, d: iw - tk }); }
+    var ny = y, nm = mm + 1; if (nm > 12) { ny++; nm = 1; } mo = ny + '-' + p2(nm);
+  }
+  if (!rows.length) return '';
+  var same = rows.filter(function (r) { return r.d != null && Math.abs(r.d) < 0.1; }).length;
+  return H.panel('Cross-check — item-wise sales against the LPG Tracker (APPU = 5 kg + 2 kg)', A.tableBlock('x5Trk', { search: false, title: '5 kg ND item-wise vs LPG Tracker', file: 'LLRO_5kg_tracker_check', cols: [{ k: 'm', l: 'Month' },
+    { k: 'f5', l: '5 kg FTL (MT)', num: true, n: 3 }, { k: 'r5', l: '5 kg FTR (MT)', num: true, n: 3 }, { k: 'k2', l: '2 kg FTL + refill (MT)', num: true, n: 3 },
+    { k: 'iw', l: 'Item-wise total (MT)', num: true, n: 3 }, { k: 'tk', l: 'LPG Tracker APPU (MT)', num: true, n: 3 },
+    { k: 'd', l: 'Difference (MT)', num: true, n: 3, fmt: function (r, x) { return x == null ? '—' : Math.abs(x) < 0.1 ? '<span class="x-chip up">same</span>' : (x > 0 ? '+' : '−') + fmt(Math.abs(x), 3); }, cls: function (r, x) { return x != null && Math.abs(x) >= 0.1 ? 'x-dn' : ''; } }], rows: rows }),
+    same + ' of ' + rows.length + ' months within 0.1 MT. The Tracker\'s APPU line is 5 kg FTL + 5 kg FTR + 2 kg cylinders together; this page counts only the 5 kg items. The Tracker has no figures after ' + (rows.length ? rows[rows.length - 1].m : '—') + '.', null, true);
 }
 function bandChart(rows) {
   var W = 470, rowH = 30, pl = 92, top = 6, Hh = top + rows.length * rowH + 30, s = '<svg class="x-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Growth bands">';
@@ -13355,6 +13395,7 @@ document.addEventListener('click', function (e) {
 
 PAGES.xDom = function () { return subBar('xDom') + deep('dom'); };
 PAGES.xNd = function () { return subBar('xNd') + deep('nd'); };
+PAGES.x5d = function () { return subBar('x5d') + deep('dom5'); };
 PAGES.x19 = function () { return subBar('x19') + deep('k19'); };
 PAGES.xFtl = function () { return subBar('xFtl') + deep('ftl5'); };
 PAGES.xFtr = function () { return subBar('xFtr') + deep('ftr5'); };
@@ -13364,7 +13405,7 @@ PAGES.xNvDom = function () { return subBar('xNavya') + deep('nvDom'); };
 /* ================= the one-page morning brief (A4, printable; 20 Dec 2026 — draft for Tufiel's approval, not mailed) =================
    Month to date against the same days last year, last year's whole month and the target; the sales areas; Lucknow in NCZ and
    India; what moved. Opened as page "brief" (not in the menu); the data server can print it to PDF the same way. */
-var BR = [['Sales', [['tot', 1], ['dom', 1], ['nd', 1], ['k19', 1], ['k5nd', 2]]], ['HP Navya', [['n10', 0], ['nvNd', 0]]], ['Customers & safety', [['ekyc', 0], ['mi', 0]]], ['ARB', [['arb', 2]]], ['Deliveries', [['ref', 0], ['dacPct', 1]]]];
+var BR = [['Sales', [['tot', 1], ['dom', 1], ['dom14c', 0], ['dom5c', 0], ['nd', 1], ['k19', 1], ['ftl5', 0], ['ftr5', 0]]], ['HP Navya', [['n10', 0], ['nvNd', 0]]], ['Customers & safety', [['ekyc', 0], ['mi', 0]]], ['ARB', [['arb', 2]]], ['Deliveries', [['ref', 0], ['dacPct', 1]]]];
 PAGES.brief = function () {
   var P = period(), PN = prevMonthMode(P); if (!HI.need(PN.mks, S.page)) return loading(P);
   var row = function (k, dec) {
@@ -13376,7 +13417,7 @@ PAGES.brief = function () {
   BR.forEach(function (g) { h += '<tr class="g"><td colspan="7">' + esc(g[0]) + '</td></tr>'; g[1].forEach(function (x) { if (M(x[0])) h += row(x[0], x[1]); }); });
   h += '</tbody></table>';
   // sales areas
-  var hk = [['dom', 'Domestic'], ['nd', 'ND packed'], ['k5nd', '5 kg FTL+FTR'], ['ekyc', 'e-KYC'], ['mi', 'MI'], ['arb', 'ARB ORC'], ['n10', 'Navya NC']];
+  var hk = [['dom', 'Domestic'], ['nd', 'ND packed'], ['ftr5', '5 kg FTR'], ['ekyc', 'e-KYC'], ['mi', 'MI'], ['arb', 'ARB ORC'], ['n10', 'Navya NC']];
   h += '<h3>Sales areas — growth against the same days last year</h3><table class="bt sa"><thead><tr><th>Sales area</th>' + hk.map(function (x) { return '<th>' + esc(x[1]) + '</th>'; }).join('') + '</tr></thead><tbody>';
   SAS.concat(['RO']).forEach(function (sa) {
     h += '<tr' + (sa === 'RO' ? ' class="tot"' : '') + '><td>' + (sa === 'RO' ? 'Lucknow RO' : esc(cap(sa))) + '</td>' + hk.map(function (x) {
@@ -13389,11 +13430,11 @@ PAGES.brief = function () {
   var pos = ['ekyc', 'mi', 'ref', 'n10'].map(function (k) { var m = M(k), rs = roFigs(m, P), me = rs.filter(function (r) { return r.ro === HOME; })[0] || {}, z = rs.filter(function (r) { return r.zone === MYZONE; }); var byG = me.rgZ != null; return '<div><b>' + esc(sh(m)) + '</b><span>' + (byG ? 'Growth rank ' + me.rgZ + ' of ' + z.length + ' in NCZ · ' + me.rgA + ' of ' + rs.length + ' in India' : 'Volume rank ' + (me.rcyZ || '—') + ' of ' + z.length + ' in NCZ · ' + (me.rcyA || '—') + ' of ' + rs.length + ' in India') + '</span></div>'; }).join('');
   h += '<h3>Lucknow among regional offices</h3><div class="bpos">' + pos + '</div>';
   // what moved
-  var ins = insights(P, ['dom', 'nd', 'ekyc', 'mi']).replace(/^[\s\S]*?<ul class="x-ins">/, '<ul class="x-ins">').replace(/<\/ul>[\s\S]*$/, '</ul>');
+  var ins = insights(P, ['dom', 'ekyc', 'mi']).replace(/^[\s\S]*?<ul class="x-ins">/, '<ul class="x-ins">').replace(/<\/ul>[\s\S]*$/, '</ul>');
   h += '<h3>What moved</h3>' + ins.replace(/<a [^>]*>/g, '').replace(/<\/a>/g, '');
   h += '<footer>Sources: Spotfire item-wise sales (SAP billing), HP Gas web (Vitran, NC release, MI), ARB portal + plant hose billing. Figures up to ' + esc(dl(P.T)) + '. Full detail: LLRO Dashboard.</footer></div>';
   // page 2: every product and every stock size, by sales area
-  var prods = [['dom', 'Domestic (cyl)'], ['nd', 'ND packed (MT)'], ['k19', '19 kg ND (cyl)'], ['ftl5', '5 kg FTL (cyl)'], ['ftr5', '5 kg FTR (cyl)'], ['nvNd', 'Navya ND (cyl)'], ['nvDom', 'Navya domestic (cyl)']];
+  var prods = [['dom', 'Domestic 14.2 kg (cyl)'], ['dom5', '5 kg domestic (cyl)'], ['nd', 'ND packed (MT)'], ['k19', '19 kg ND (cyl)'], ['ftl5', '5 kg FTL (cyl)'], ['ftr5', '5 kg FTR (cyl)'], ['nvNd', 'Navya ND (cyl)'], ['nvDom', 'Navya domestic (cyl)']];
   var p2h = '<div class="x-brief x-brief2"><header><div><b>Lucknow LPG Regional Office</b><span>HPCL · North Central Zone</span></div><div class="t"><b>Products, stock and distributors</b><span>' + esc(P.label) + ' · page 2</span></div></header>';
   p2h += '<h3>Sales by product and sales area — this period, and growth against ' + esc(P.vs) + '</h3><table class="bt sa"><thead><tr><th>Product</th>' + SAS.map(function (sa) { return '<th>' + esc(cap(sa)) + '</th>'; }).join('') + '<th>Lucknow RO</th><th>' + esc(P.cmpName) + ' ' + esc(P.fullLab) + '</th></tr></thead><tbody>';
   prods.forEach(function (x) {
@@ -13425,7 +13466,8 @@ PAGES.brief = function () {
 var GROUPS = [
   ['overview', 'Overview', 'overview', [['overview', 'Summary'], ['aop', 'Targets (AOP)']], 'Summary'],
   ['live', 'Live today', 'kpi', [['live', 'Live today'], ['booking', 'Booking status']], 'Summary'],
-  ['xDom', 'Domestic', 'sales', [['xDom', 'Domestic sales']], 'Sales'],
+  ['xDom', 'Domestic 14.2 kg', 'sales', [['xDom', 'Domestic 14.2 kg']], 'Sales'],
+  ['x5d', '5 kg domestic', 'sales', [['x5d', '5 kg domestic']], 'Sales'],
   ['xNd', 'ND packed', 'sales', [['xNd', 'ND packed sales']], 'Sales'],
   ['x19', '19 kg ND', 'sales', [['x19', '19 kg ND']], 'Sales'],
   ['xFtl', '5 kg FTL', 'sales', [['xFtl', '5 kg FTL']], 'Sales'],
@@ -13447,10 +13489,10 @@ var GROUPS = [
 ];
 var GI = {}, OF = {};
 GROUPS.forEach(function (g) { GI[g[0]] = { id: g[0], label: g[1], icon: g[2], sub: g[3] }; g[3].forEach(function (s) { OF[s[0]] = g[0]; A.PAGE_TITLE[s[0]] = g[1] + (g[3].length > 1 ? ' · ' + s[1] : ''); }); if (A.ICON && !A.ICON[g[0]]) A.ICON[g[0]] = A.ICON[g[2]] || A.ICON.kpi; });
-if (A.ICON) { A.ICON.xArb = A.ICON.arb; ['xDom', 'xNd', 'x19', 'xFtl', 'xFtr'].forEach(function (k) { A.ICON[k] = A.ICON.sales; }); A.ICON.xStock = A.ICON.cyl || A.ICON.book; }
+if (A.ICON) { A.ICON.xArb = A.ICON.arb; ['xDom', 'x5d', 'xNd', 'x19', 'xFtl', 'xFtr'].forEach(function (k) { A.ICON[k] = A.ICON.sales; }); A.ICON.xStock = A.ICON.cyl || A.ICON.book; }
 var REDIRECT = { command: 'overview', ask: 'overview', kpi: 'overview', sa: 'overview', dist: 'xDist', national: 'cmp', period: 'overview', trends: 'overview', sadash: 'overview' };
 // sub pages that were whole pages keep their own drawing; the sub-tab bar goes on top
-GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|xArb|cmp|xDist|brief|xDom|xNd|x19|xFtl|xFtr|xNvNd|xNvDom)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
+GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|xArb|cmp|xDist|brief|xDom|x5d|xNd|x19|xFtl|xFtr|xNvNd|xNvDom)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
 // the All-India page's "Open LPG Tracker" note is not needed inside the group
 A.NAV.length = 0;
 GROUPS.forEach(function (g) { var sec = A.NAV.filter(function (s) { return s[0] === g[4]; })[0]; if (!sec) { sec = [g[4], []]; A.NAV.push(sec); } sec[1].push([g[0], g[1]]); });
