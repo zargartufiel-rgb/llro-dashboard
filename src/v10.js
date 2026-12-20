@@ -499,7 +499,7 @@ PAGES.xDist = function () {
     h += H.panel(esc(sh(m)) + ' — ' + esc(tc(distName(cur))), '<div class="x-mchips" data-xmgrp="xdM">' + ['tot', 'dom', 'nd', 'ref', 'ekyc', 'mi', 'n10'].map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === mk) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>' + distMonths(m, cur, P), 'Month by month, this FY against last FY');
   }
   // every distributor, key parameters side by side
-  var keyM = ['tot', 'ekyc', 'mi', 'arb', 'n10'];
+  var keyM = ['tot', 'dom', 'ekyc', 'mi', 'arb', 'n10', 'nc', 'dbc'];
   var saF = S.ui.xdlSa || '';
   var rows = ds.filter(function (k) { return !saF || distSa(k) === saF; }).map(function (k) { var o = { code: k, name: distName(k), sa: distSa(k) }; keyM.forEach(function (q) { var f = figs(M(q), 'dist', k, P); o[q] = f.cy; o[q + 'g'] = f.g; o[q + 'l'] = f.lyFull; }); return o; });
   var cols2 = [{ k: 'name', l: 'Distributor', fmt: function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(tc(r.name)) + '</a> <span class="muted small">' + esc(r.code) + '</span>'; } }, { k: 'sa', l: 'Sales area', get: function (r) { return cap(r.sa); } }];
@@ -516,7 +516,7 @@ function distMonths(m, code, P) {
 }
 
 /* ---------------- Overview ---------------- */
-var OV = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB (₹ lakh)', ['arb', 'arbP']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
+var OV = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nvDom', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB (₹ lakh)', ['arb', 'arbP']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
 PAGES.overview = function () {
   var P = period(); if (!ready(P)) return subBar('overview') + loading(P);
   var h = subBar('overview') + periodBar(P) + errNote() + (A.checksStrip ? A.checksStrip() : '');
@@ -919,7 +919,7 @@ PAGES.brief = function () {
 /* ================= v11 (20 Dec 2026, Tufiel): sales areas side by side, live booking ageing ================= */
 
 /* ---------- Sales areas — every parameter side by side ---------- */
-var SAK = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd', 'nvDom']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB', ['arb', 'arbP', 'arbN']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
+var SAK = [['Sales', ['tot', 'dom', 'dom14c', 'dom5c', 'nvDom', 'nd', 'k19', 'ftl5', 'ftr5', 'blk']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB', ['arb', 'arbP', 'arbN']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
 var SAKEY = ['tot', 'dom', 'nd', 'k19', 'ftr5', 'n10', 'ekyc', 'mi', 'arb', 'ref'];
 function saMatrix(P) {
   var rows = [];
@@ -1129,8 +1129,8 @@ PAGES.xAge = function () {
 };
 
 var GROUPS = [
-  ['overview', 'Overview', 'overview', [['overview', 'Summary'], ['aop', 'Targets (AOP)'], ['command', 'Command centre'], ['kpi', 'KPI deep dive'], ['period', 'Period & history'], ['trends', 'Trends & date range']], 'Summary'],
-  ['xSa', 'Sales areas', 'sa', [['xSa', 'Side by side'], ['sa', 'Sales area dashboard']], 'Summary'],
+  ['overview', 'Overview', 'overview', [['overview', 'Summary'], ['aop', 'Targets (AOP)']], 'Summary'],
+  ['xSa', 'Sales areas', 'sa', [['xSa', 'Sales areas side by side']], 'Summary'],
   ['live', 'Live today', 'kpi', [['live', 'Live today']], 'Summary'],
   ['xDom', 'Domestic 14.2 kg', 'sales', [['xDom', 'Domestic 14.2 kg']], 'Sales'],
   ['x5d', '5 kg domestic', 'sales', [['x5d', '5 kg domestic']], 'Sales'],
@@ -1148,15 +1148,76 @@ var GROUPS = [
   ['dac', 'Deliveries & DAC', 'dac', [['dac', 'Deliveries & DAC']], 'Customers & safety'],
   ['digital', 'HP Pay & digital', 'digital', [['digital', 'HP Pay & digital']], 'Customers & safety'],
   ['xArb', 'ARB', 'arb', [['xArb', 'Performance'], ['arb', 'Orders, hose & vendors'], ['arbstk', 'Stock by item']], 'ARB'],
-  ['cmp', 'Zone & All-India', 'national', [['cmp', 'RO comparison'], ['national', 'All-India & NCZ'], ['tracker', 'Market share (LPG Tracker)']], 'Comparison'],
-  ['xDist', 'Distributors', 'dist', [['xDist', 'Scorecard'], ['dist', 'Distributor dashboard'], ['card', 'Report card']], 'Comparison'],
+  ['cmp', 'Zone & All-India', 'national', [['cmp', 'RO comparison'], ['tracker', 'Market share (LPG Tracker)']], 'Comparison'],
+  ['xDist', 'Distributors', 'dist', [['xDist', 'Scorecard'], ['card', 'Report card']], 'Comparison'],
   ['insp', 'Inspection & MDG', 'insp', [['insp', 'Inspection status'], ['inspPlan', 'Inspection plan'], ['mdg', 'MDG cases'], ['mdgReg', 'MDG register'], ['inspRecon', 'Reports received'], ['distList', 'Distributor list'], ['mail', 'E-mail distributors']], 'Inspection'],
   ['admin', 'Setup', 'admin', [['admin', 'Upload & setup', 1], ['checks', 'Data checks'], ['builder', 'Report builder']], 'Owner']
 ];
 var GI = {}, OF = {};
 GROUPS.forEach(function (g) { GI[g[0]] = { id: g[0], label: g[1], icon: g[2], sub: g[3] }; g[3].forEach(function (s) { OF[s[0]] = g[0]; A.PAGE_TITLE[s[0]] = g[1] + (g[3].length > 1 ? ' · ' + s[1] : ''); }); if (A.ICON && !A.ICON[g[0]]) A.ICON[g[0]] = A.ICON[g[2]] || A.ICON.kpi; });
 if (A.ICON) { A.ICON.xArb = A.ICON.arb; ['xDom', 'x5d', 'xNd', 'x19', 'xFtl', 'xFtr'].forEach(function (k) { A.ICON[k] = A.ICON.sales; }); A.ICON.xStock = A.ICON.cyl || A.ICON.book; A.ICON.xSa = A.ICON.sa || 'M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6'; A.ICON.xAge = 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'; }
-var REDIRECT = { ask: 'overview', sadash: 'sa' };   // 20 Dec 2026 (Tufiel: "earlier version had all data and much more comparisons"): the older pages are back as sub-tabs
+var REDIRECT = { ask: 'overview', command: 'overview', kpi: 'overview', period: 'overview', trends: 'overview', sa: 'xSa', sadash: 'xSa', dist: 'xDist', national: 'cmp' };   // 20 Dec 2026: their own parts now live in the new tabs
+/* ---------- 20 Dec 2026 (Tufiel "ok"): the older screens' own parts moved into the new tabs; the older screens go ----------
+   Overview gets the day / month / FY table (KPI deep dive), the red flags of the day (Command centre), every parameter month by
+   month (Period & history) and the positions at the start and end of the period (Trends). Zone & All-India gets the operational
+   ranks of every RO (All-India & NCZ). Distributors gets the composite score, the quadrant and every distributor against AOP. */
+var ORIG = { national: PAGES.national, kpi: PAGES.kpi, dist: PAGES.dist, trends: PAGES.trends };
+function oldKids(page, keep) {
+  if (!ORIG[page] || !S.V) return '';
+  var html = ''; try { html = ORIG[page](); } catch (e) { return ''; }
+  var box = document.createElement('div'); box.innerHTML = html;
+  return [].filter.call(box.children, function (el) { try { return keep(el); } catch (e) { return false; } }).map(function (el) { return el.outerHTML; }).join('');
+}
+function h2Of(el) { var x = el.querySelector && el.querySelector('.ph h2'); return x ? x.textContent : ''; }
+function redFlags() {
+  var list = []; try { list = (A.insights ? A.insights() : []).filter(function (i) { return i.s === 'bad' || i.s === 'warn'; }).sort(function (a, b) { return (b.w || 0) - (a.w || 0); }).slice(0, 8); } catch (e) {}
+  if (!list.length) return '';
+  return H.panel('Red flags — ' + esc(dl(S.V.date)), '<ol class="x-flags">' + list.map(function (i) { return '<li class="' + i.s + '"><a href="#" data-go="' + esc(REDIRECT[i.go] || i.go || 'overview') + '"' + (i.m ? ' data-natmetric="' + esc(i.m) + '"' : '') + '>' + i.t + '</a></li>'; }).join('') + '</ol>', 'From the day’s all-India and distributor files: Lucknow’s weakest ranks and the sales areas and distributors that need a look.');
+}
+function ovMonthTable(P) {
+  var a = fyS(P.T), mks = HI.monthsOf(a, P.T), ly = HI.monthsOf(lyOf(a), lyOf(P.T));
+  if (!HI.need(P.mks.concat(mks, ly), S.page)) return H.panel('Month by month — every parameter', '<p class="x-empty">Reading the months of the year…</p>');
+  var rows = []; OV.forEach(function (g) { g[1].forEach(function (k) { var m = M(k); if (!m) return; var r = { grp: g[0], k: k, m: m, name: sh(m), v: {} };
+    mks.forEach(function (mk) { var f = mk + '-01', t = mEnd(f); if (t > P.T) t = P.T; r.v[mk] = sum(m, 'ro', HOME, f, t); });
+    r.fy = sum(m, 'ro', HOME, a, P.T); r.ly = sum(m, 'ro', HOME, lyOf(a), lyOf(P.T)); r.g = growth(m, r.fy, r.ly); rows.push(r); }); });
+  var cols = [{ k: 'grp', l: 'Area' }, { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-go="' + goOf(r.k) + '">' + esc(r.name) + '</a>' + (unit(r.m) ? ' <span class="muted small">' + esc(unit(r.m)) + '</span>' : ''); } }];
+  mks.forEach(function (mk) { cols.push({ k: 'm' + mk, l: MON[+mk.slice(5, 7) - 1] + (mk === P.T.slice(0, 7) && P.T < mEnd(mk + '-01') ? '*' : ''), num: true, n: 1, get: function (r) { return r.v[mk]; }, fmt: function (r, x) { return fv(r.m, x); } }); });
+  cols.push({ k: 'fy', l: 'FY to date', num: true, n: 1, get: function (r) { return r.fy; }, fmt: function (r, x) { return '<b>' + fv(r.m, x) + '</b>'; } }, { k: 'ly', l: 'Last year', num: true, n: 1, get: function (r) { return r.ly; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r.g; }, fmt: function (r, x) { return gtxt(r.m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } });
+  return H.panel('Month by month — every parameter, FY ' + a.slice(0, 4) + '-' + String(+a.slice(2, 4) + 1), A.tableBlock('xoMon', { search: false, title: 'Lucknow RO month by month FY ' + a.slice(0, 4), file: 'LLRO_month_by_month_' + a.slice(0, 4), cols: cols, rows: rows }), '* month to date · last year = the same days of last FY', null, true);
+}
+function positions(P) {
+  if (!S.days || !S.days.length || P.F < S.days[0] || P.T > S.days[S.days.length - 1]) return '';
+  S.ui.rgFrom = P.F; S.ui.rgTo = P.T;
+  var html = oldKids('trends', function (el) { return el.matches('section.panel') && /^Lucknow RO — /.test(h2Of(el)); });
+  if (!html) return '';
+  var box = document.createElement('div'); box.innerHTML = html;
+  [].forEach.call(box.querySelectorAll('tbody tr'), function (tr) { var c = tr.children; if (!c[2] || /^\s*—?\s*$/.test(c[2].textContent)) tr.remove(); });
+  if (!box.querySelector('tbody tr')) return '';
+  var t = box.querySelector('.ph h2'); if (t) t.textContent = 'Positions at the start and end of the period';
+  var s = box.querySelector('.ph .sub'); if (s) s.textContent = 'Pending and stock figures on ' + dl(P.F) + ' (the day before) and ' + dl(P.T) + ', from the saved days. Flows are in the tables above.';
+  return box.innerHTML;
+}
+var ovNew = PAGES.overview;
+PAGES.overview = function () {
+  var h = ovNew.apply(this, arguments); if (!/x-cards/.test(h)) return h;
+  var P = period();
+  return h + oldKids('kpi', function (el) { return el.matches('section.panel') && /day, month and FY/.test(h2Of(el)); }).replace('Lucknow RO — day, month and FY against last year and targets', 'Day, month and FY at a glance — against last year, targets and AOP')
+    + redFlags() + ovMonthTable(P) + positions(P);
+};
+var cmpNew = PAGES.cmp;
+PAGES.cmp = function () {
+  var h = cmpNew.apply(this, arguments); if (!S.V) return h;
+  var add = oldKids('national', function (el) { return !el.classList.contains('strip') && !el.classList.contains('note') && !el.classList.contains('setupbar'); });
+  return add ? h + '<h3 class="x-h3">Operational measures — every RO on ' + esc(dl(S.V.date)) + '</h3><p class="x-note">DAC, backlog, e-KYC coverage, MI, HP Pay and more from the day’s all-India files: pick a measure, all India or NCZ; the scorecard ranks every RO on all of them.</p>' + add : h;
+};
+var distNew = PAGES.xDist;
+PAGES.xDist = function () {
+  var h = distNew.apply(this, arguments); if (!S.V) return h;
+  var add = oldKids('dist', function (el) { return !el.classList.contains('strip') && !el.classList.contains('setupbar') && !/^(History|Distributor scorecard)/.test(h2Of(el)); });
+  return add ? h + '<h3 class="x-h3">Composite score, quadrant and AOP pace — ' + esc(dl(S.V.date)) + '</h3>' + add : h;
+};
+
 // sub pages that were whole pages keep their own drawing; the sub-tab bar goes on top
 GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|xArb|cmp|xDist|brief|xDom|x5d|xNd|x19|xFtl|xFtr|xNvNd|xNvDom|xSa|xAge)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
 // the All-India page's "Open LPG Tracker" note is not needed inside the group

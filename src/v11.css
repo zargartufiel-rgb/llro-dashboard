@@ -109,3 +109,9 @@ table.t td.x-rocol{background:var(--surface-2)}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media print{.x-live{display:none}.x-in *{animation:none!important}}
+/* red flags list (from the Command centre's threat board) */
+.x-flags{margin:0;padding:0;list-style:none;counter-reset:f;display:grid;gap:8px}
+.x-flags li{counter-increment:f;display:flex;gap:12px;align-items:flex-start;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.x-flags li::before{content:counter(f,decimal-leading-zero);font-family:var(--f-disp);font-weight:700;color:var(--bad);min-width:22px}
+.x-flags li.warn::before{color:var(--warn)}
+.x-flags li a{color:var(--ink);text-decoration:none} .x-flags li a:hover{text-decoration:underline}
