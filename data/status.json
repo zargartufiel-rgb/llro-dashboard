@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-20T05:56:10.773Z",
+ "updated": "2026-12-20T06:02:10.723Z",
  "open": [
   {
    "key": "wrong",
@@ -79,6 +79,12 @@
    "level": "warn",
    "since": "2026-12-20T05:53:58.522Z",
    "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "incomplete",
+   "level": "warn",
+   "since": "2026-12-20T06:01:10.721Z",
+   "say": "Today's reports are not complete"
   }
  ]
 }
