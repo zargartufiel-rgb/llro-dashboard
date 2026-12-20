@@ -12389,6 +12389,11 @@ PAGES.checks = function () {
 
 
 
+
+
+
+
+
 <!--x10-start-->
 <style id="x10-css">
 /* ============================================================
@@ -12484,6 +12489,36 @@ tr.x-zone td{background:#fdf6ea}
 .x-ins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .x-ins li{padding:9px 12px 9px 14px;border-radius:8px;background:var(--surface-2);border-left:4px solid var(--line-2);line-height:1.45}
 .x-ins li.b{border-left-color:var(--bad)} .x-ins li.g{border-left-color:var(--good)}
+.x-fresh{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.x-fresh span{padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.x-fresh span b{font-weight:650;color:var(--ink-2)}
+.x-fresh span.late{background:var(--warn-bg);border-color:transparent} .x-fresh span.late b{color:var(--warn)}
+.x-fresh span.old{background:var(--bad-bg);border-color:transparent} .x-fresh span.old b{color:var(--bad)}
+.x-pbar .x-legend{flex-basis:100%;justify-content:flex-end}
+.x-brief{background:#fff;color:#1f2430;max-width:794px;margin:0 auto;padding:22px 26px;font-size:10.5px;line-height:1.3;border:1px solid var(--line)}
+.x-brief header{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;border-bottom:3px solid #c8102e;padding-bottom:8px;margin-bottom:10px}
+.x-brief header b{display:block;font-size:15px;color:#1b2a4a} .x-brief header span{display:block;color:#7a7470;font-size:11px}
+.x-brief header .t{text-align:right} .x-brief header .t b{font-size:17px;color:#c8102e}
+.x-brief h3{font-size:11.5px;margin:9px 0 4px;color:#1b2a4a}
+.x-brief table.bt{width:100%;border-collapse:collapse}
+.x-brief table.bt th{background:#1b2a4a;color:#fff;font-weight:600;font-size:10.5px;padding:4px 6px;text-align:right;vertical-align:bottom}
+.x-brief table.bt th:first-child{text-align:left}
+.x-brief table.bt td{padding:2px 6px;border-bottom:1px solid #eee4d8}
+.x-brief table.bt td i{color:#7a7470;font-style:normal;font-size:10px}
+.x-brief table.bt td.n{text-align:right;white-space:nowrap} .x-brief td.b{font-weight:700}
+.x-brief td.up{color:#1d7a46;font-weight:650} .x-brief td.dn{color:#b3261e;font-weight:650}
+.x-brief tr.g td{background:#f6efe5;font-weight:700;color:#1b2a4a;font-size:9.8px;padding:2px 6px}
+.x-brief tr.tot td{background:#f6efe5;font-weight:700}
+.x-brief table.sa td small{color:#7a7470;font-weight:400;font-size:9px;margin-left:4px}
+.x-brief .bn{color:#7a7470;font-size:10px;margin:3px 0 0}
+.x-brief .bpos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.x-brief .bpos div{background:#fbf8f4;border:1px solid #eee4d8;border-radius:6px;padding:5px 7px}
+.x-brief .bpos b{display:block;font-size:11px} .x-brief .bpos span{font-size:10px;color:#454b58}
+.x-brief .x-ins{gap:3px} .x-brief .x-ins li{padding:3px 8px;font-size:9.8px;line-height:1.3;background:#fbf8f4}
+.x-brief footer{margin-top:10px;padding-top:6px;border-top:1px solid #eee4d8;color:#7a7470;font-size:9.5px}
+@media print{@page{size:A4;margin:9mm}.x-brief{border:0;padding:0;max-width:none}body.x-print #view::before,body.x-print::before,body.x-print::after{display:none!important;content:none!important}body.x-print{background:#fff!important;padding:0!important;margin:0!important}body.x-print #view{padding:0!important;margin:0!important;max-width:none!important}}
+body.x-print #printHead,#view .x-brief~#printHead,#printHead:has(+ .x-brief){display:none!important}
+@media print{#view:has(.x-brief) #printHead{display:none!important}}
 </style>
 <script id="x10-js">
 /* ============================================================
@@ -12575,9 +12610,21 @@ function periodBar(P) {
   h += H.seg('gP', [['mtd', 'This month'], ['pm', 'Last month'], ['mon', 'Pick a month'], ['fytd', 'FY to date'], ['lfy', 'Last FY'], ['custom', 'From – to']], P.p);
   if (P.p === 'mon') h += '<label>Month ' + H.select('gMon', mons.map(function (x) { return [x, monLab(x + '-01')]; }), S.ui.gMon || E.slice(0, 7)) + '</label>';
   if (P.p === 'custom') h += '<label>From <input type="date" data-xdate="gF" min="' + (HI.START || '2025-04-01') + '" max="' + E + '" value="' + P.F + '"></label><label>To <input type="date" data-xdate="gT" min="' + (HI.START || '2025-04-01') + '" max="' + E + '" value="' + P.T + '"></label>';
-  h += '<span class="x-sp"></span><div class="x-legend"><span><i style="background:var(--cy)"></i>This period</span><span><i style="background:var(--lyc)"></i>' + esc(P.cmpName || 'Last year') + '</span><span><i style="background:var(--tg)"></i>Target</span></div>';
+  h += '<span class="x-sp"></span>' + freshness(P) + '<div class="x-legend"><span><i style="background:var(--cy)"></i>This period</span><span><i style="background:var(--lyc)"></i>' + esc(P.cmpName || 'Last year') + '</span><span><i style="background:var(--tg)"></i>Target</span></div>';
   return h + '</div>';
 }
+/* how far each source has come in (20 Dec 2026, Tufiel: show each source's last-updated date) */
+var SRC = [['sfy', 'Sales'], ['vd', 'Vitran'], ['nc', 'NC'], ['mi', 'MI'], ['dp', 'Payments'], ['dbc', 'DBC'], ['arb', 'ARB']];
+function srcTo(k) { if (k === 'arb') { var D = arbData(); return D.to; } var c = HI.state.idx && HI.state.idx.cov; if (!c) return null; var x = c[k] || c[k === 'sf' ? 'sfy' : k]; return x && x.to; }
+function freshness(P) {
+  var want = S.current || P.E;
+  return '<div class="x-fresh" title="The last day each source has figures for">' + SRC.map(function (s) {
+    var to = srcTo(s[0]); if (!to) return '';
+    var lag = Math.round((pd(want) - pd(to)) / 864e5), cls = lag <= 0 ? 'ok' : lag <= 2 ? 'late' : 'old';
+    return '<span class="' + cls + '">' + s[1] + ' <b>' + ds(to) + '</b></span>';
+  }).join('') + (function () { var D = arbData(); return D.hTo ? '<span class="' + (Math.round((pd(want) - pd(D.hTo)) / 864e5) > 2 ? 'old' : 'ok') + '" title="Suraksha hose billed from the plant">Plant hose <b>' + ds(D.hTo) + '</b></span>' : ''; })() + '</div>';
+}
+function srcGap(m, P) { var to = srcTo(m.src === 'sf' ? 'sfy' : m.src); return to && to < P.T ? '<p class="note warn">' + esc(sh(m)) + ': figures only up to ' + esc(dl(to)) + ' — the days after that are not in yet, so this period is short against last year.</p>' : ''; }
 document.addEventListener('change', function (e) {
   var t = e.target; if (!t || !t.dataset) return;
   if (t.dataset.xdate && t.value) { S.ui[t.dataset.xdate] = t.value; S.ui.gP = 'custom'; A.render(); }
@@ -12592,15 +12639,50 @@ var XM = {
   nvNd: { k: 'nvNd', grp: 'HP Navya', l: 'HP Navya ND despatch (refill + FTL)', s: 'ND despatch', u: 'cyl', dec: 0, src: 'sf', f: isum(['3223210', '10KGNAVYAFTLCOMP'], 100) },
   nvDom: { k: 'nvDom', grp: 'HP Navya', l: 'HP Navya domestic despatch', s: 'Domestic despatch', u: 'cyl', dec: 0, src: 'sf', f: isum(['5141210', '0949210'], 100) }
 };
+/* ---------------- ARB, day by day, from the ARB portal order book (1 Apr 2025 →) and the plant hose billing ----------------
+   (20 Dec 2026, Tufiel: ARB with the same period view as the rest). The same rules as the day model: cancelled / rejected
+   orders earn nothing; portal "hose plant" orders inside the plant billing file's dates are the same hoses, so only the plant
+   billing counts there. Buckets: tot = official ARB ORC (portal + plant hose), por = portal orders only (like for like with
+   last year, which has no plant file), hose = plant hose ORC, n = portal orders. Values in ₹ lakh (orders in numbers). */
+var ARBC = { sig: null };
+function arbData() {
+  var O = (S.arb && S.arb.orders) || [], L = (S.hose && S.hose.lines) || [], rate = +((S.settings && S.settings.hoseRate) || 51.17);
+  var sig = O.length + '|' + L.length + '|' + rate + '|' + (O.length ? O[O.length - 1].order + O[O.length - 1].status : '') + '|' + (L.length ? L[L.length - 1].key : '');
+  if (ARBC.sig === sig && ARBC.d) return ARBC.d;
+  var d = { tot: {}, por: {}, hose: {}, n: {}, from: null, to: null, hFrom: null, hTo: null };
+  L.forEach(function (l) { if (!l.date) return; if (!d.hFrom || l.date < d.hFrom) d.hFrom = l.date; if (!d.hTo || l.date > d.hTo) d.hTo = l.date; });
+  function put(b, day, sa, code, x) { var e = b[day] || (b[day] = { ro: 0, sa: {}, dist: {} }); e.ro += x; if (sa) e.sa[sa] = (e.sa[sa] || 0) + x; if (code) e.dist[code] = (e.dist[code] || 0) + x; }
+  O.forEach(function (o) {
+    if (!o || !o.date) return; if (!d.from || o.date < d.from) d.from = o.date; if (!d.to || o.date > d.to) d.to = o.date;
+    if (/cancel|reject/i.test(o.status || '')) return;
+    var x = (o.orc || 0) / 1e5, code = String(o.code || '').replace(/^0+/, '');
+    put(d.por, o.date, o.sa, code, x); put(d.n, o.date, o.sa, code, 1);
+    var plant = /hose/i.test(o.cat || '') && /plant/i.test((o.cat || '') + ' ' + (o.vendor || ''));
+    if (!(plant && d.hFrom && o.date >= d.hFrom && o.date <= d.hTo)) put(d.tot, o.date, o.sa, code, x);
+  });
+  L.forEach(function (l) { if (!l.date) return; var x = (l.qty || 0) * rate / 1e5, code = String(l.code || '').replace(/^0+/, ''); put(d.tot, l.date, l.sa, code, x); put(d.hose, l.date, l.sa, code, x); });
+  ARBC.sig = sig; ARBC.d = d; return d;
+}
+function arbSum(bk, lvl, key, a, b) {
+  var D = arbData(); if (!D.from || b < D.from) return null; if (a < D.from) a = D.from;
+  var B = D[bk], t = 0;
+  for (var day in B) { if (day < a || day > b) continue; var e = B[day]; t += lvl === 'ro' ? (key === HOME ? e.ro : 0) : lvl === 'sa' ? (e.sa[key.split('|')[1]] || 0) : (e.dist[key] || 0); }
+  return t;
+}
+XM.arb = { k: 'arb', grp: 'ARB', l: 'ARB ORC — portal orders + plant hose billing', s: 'ARB ORC', u: '₹ lakh', dec: 2, src: 'arb', kpi: 'arb', bk: 'tot', f: function () { return null; } };
+XM.arbP = { k: 'arbP', grp: 'ARB', l: 'ARB ORC — portal orders only (like for like with last year)', s: 'Portal orders ORC', u: '₹ lakh', dec: 2, src: 'arb', bk: 'por', f: function () { return null; } };
+XM.arbH = { k: 'arbH', grp: 'ARB', l: 'Suraksha hose billed from the plant (ORC)', s: 'Plant hose ORC', u: '₹ lakh', dec: 2, src: 'arb', bk: 'hose', f: function () { return null; } };
+XM.arbN = { k: 'arbN', grp: 'ARB', l: 'ARB portal orders (not cancelled / rejected)', s: 'ARB orders', u: 'nos', dec: 0, src: 'arb', bk: 'n', f: function () { return null; } };
 function M(k) { return XM[k] || HI.HK[k]; }
 function sh(m) { return m.s || ({ tot: 'Total LPG', dom: 'Domestic', nd: 'Non-domestic packed', blk: 'Bulk', k14: '14.2 kg', k5dom: '5 kg domestic', k5nd: '5 kg FTL + FTR', k19: '19 kg', k47: '47.5 kg', k425: '425 kg', k2: '2 kg Appu', k10: '10 kg composite', flame: 'Flame Plus', razor: 'Razor', ref: 'Refills delivered', bk: 'Bookings', dc: 'Delivery confirmations', otp: 'OTP DAC', dacPct: 'DAC %', pay: 'Payments', ekyc: 'e-KYC done', mi: 'Mandatory inspections', insp: 'Safety inspections', hose: 'Hoses changed', dbc: 'DBC released', nc: 'ND new connections', n10: 'HP Navya NC', n5f: '5 kg FTL NC', n19: '19 kg NC', n14: '14.2 kg ND NC', n47: '47.5 kg NC', n2: '2 kg NC', dpShare: 'Online payment share', dpOnline: 'Online payments' }[m.k] || m.l); }
-function unit(m) { return m.u === 'nos' ? '' : m.u; }
+function unit(m) { return m.u === 'nos' || m.u === '%' ? '' : m.u; }
 function isPct(m) { return m.u === '%'; }
 function v(m, o) { if (!o) return null; var x = m.f(o); return x == null || !isFinite(x) ? null : x; }
-function sum(m, lvl, key, a, b) { return v(m, HI.rawSum(lvl, key, a, b)); }
+function sum(m, lvl, key, a, b) { return m.bk ? arbSum(m.bk, lvl, key, a, b) : v(m, HI.rawSum(lvl, key, a, b)); }
+function dayV(m, lvl, key, d) { return m.bk ? arbSum(m.bk, lvl, key, d, d) : v(m, HI.rawDay(lvl, key, d)); }
 function growth(m, cy, ly) { if (cy == null || ly == null) return null; if (isPct(m)) return cy - ly; if (!ly || (ly > 0 && cy > 50 * ly)) return null; return (cy - ly) / Math.abs(ly) * 100; }   // a base too small to compare (a new product) gives no growth
 function fv(m, x, dec) { if (x == null) return '<span class="muted">—</span>'; if (Math.abs(x) < 0.5 * Math.pow(10, -(m.dec || 0))) x = 0; return isPct(m) ? fmt(x, dec != null ? dec : m.dec) + '%' : fmt(x, dec != null ? dec : m.dec); }
-function gtxt(m, g) { if (g == null) return '—'; return (g > 0 ? '+' : g < 0 ? '−' : '') + fmt(Math.abs(g), 1) + (isPct(m) ? ' pp' : '%'); }
+function gtxt(m, g) { if (g == null) return '—'; if (Math.abs(g) < 0.05) return isPct(m) ? '0.0 pp' : '0.0%'; return (g > 0 ? '+' : g < 0 ? '−' : '') + fmt(Math.abs(g), 1) + (isPct(m) ? ' pp' : '%'); }
 function chip(m, g) { if (g == null) return '<span class="x-chip nt">—</span>'; return '<span class="x-chip ' + (g > 0.05 ? 'up' : g < -0.05 ? 'dn' : 'nt') + '">' + gtxt(m, g) + '</span>'; }
 function achCls(a) { return a == null ? '' : a >= 100 ? 'g' : a >= 90 ? 'w' : 'b'; }
 function achTxt(a) { return a == null ? '<span class="muted">—</span>' : '<span class="x-ach ' + achCls(a) + '">' + fmt(a, 0) + '%</span>'; }
@@ -12675,7 +12757,7 @@ function runChart(m, P) {
   if (m.kpi) { try { tF = HI.targets(m, 'ro', HOME, P.fullF, P.fullT).t; } catch (e) {} }
   var i = 0;
   while (d <= P.T) {
-    var x = v(m, HI.rawDay('ro', HOME, d)), y = v(m, HI.rawDay('ro', HOME, lyOf(d)));
+    var x = dayV(m, 'ro', HOME, d), y = dayV(m, 'ro', HOME, lyOf(d));
     acc += x || 0; accL += y || 0; i++;
     cats.push(d); a.push({ x: d, y: acc }); b.push({ x: d, y: accL }); if (tF != null) c.push({ x: d, y: tF * nDays(P.fullF, d) / full });
     d = add(d, 1);
@@ -12686,12 +12768,12 @@ function runChart(m, P) {
 }
 function runChartPrev(m, P) {
   var a = [], b = [], acc = 0, accL = 0, d = P.F, i = 0;
-  while (d <= P.T) { acc += v(m, HI.rawDay('ro', HOME, d)) || 0; var pd0 = add(P.lyF, i); if (pd0 <= P.lyFullT) accL += v(m, HI.rawDay('ro', HOME, pd0)) || 0; a.push({ x: d, y: acc }); b.push({ x: d, y: accL }); d = add(d, 1); i++; }
+  while (d <= P.T) { acc += dayV(m, 'ro', HOME, d) || 0; var pd0 = add(P.lyF, i); if (pd0 <= P.lyFullT) accL += dayV(m, 'ro', HOME, pd0) || 0; a.push({ x: d, y: acc }); b.push({ x: d, y: accL }); d = add(d, 1); i++; }
   return A.lines([{ name: 'Last month, same days', color: 'var(--lyc)', pts: b, w: 2.4 }, { name: 'This month', color: 'var(--cy)', pts: a, w: 3 }], { h: 240 });
 }
 function dailyPct(m, P) {
   var pts = [], ly = [], d = P.F; if (P.days > 70) return monthCols(m, P);
-  while (d <= P.T) { pts.push({ x: d, y: v(m, HI.rawDay('ro', HOME, d)) }); ly.push({ x: d, y: v(m, HI.rawDay('ro', HOME, lyOf(d))) }); d = add(d, 1); }
+  while (d <= P.T) { pts.push({ x: d, y: dayV(m, 'ro', HOME, d) }); ly.push({ x: d, y: dayV(m, 'ro', HOME, lyOf(d)) }); d = add(d, 1); }
   return A.lines([{ name: 'Last year', color: 'var(--lyc)', pts: ly, w: 2 }, { name: 'This period', color: 'var(--cy)', pts: pts, w: 3 }], { h: 230, zero: false, yf: function (x) { return fmt(x, 1) + '%'; } });
 }
 function monthCols(m, P) {
@@ -12719,7 +12801,7 @@ function card(m, f, P, on, extra) {
   }
   if (P.partial && f.lyFull != null) s1 = '<span>' + (P.cmpName === 'Last month' ? 'Last month in full' : 'LY ' + esc(P.fullLab)) + ' <b>' + fv(m, f.lyFull) + '</b></span>';
   if (f.t != null) s2 = '<span>Target ' + fv(m, f.t) + ' · ' + achTxt(f.ach) + '</span>';
-  var need = f.perDay != null && f.need > 0 ? '<div class="s"><span>To match ' + (P.cmpName === 'Last month' ? 'last month' : 'LY ' + esc(P.fullLab)) + ': ' + fv(m, f.perDay, 0) + '/day for ' + P.left + ' days</span></div>' : '';
+  var need = f.perDay != null && f.need > 0 ? '<div class="s"><span>To match ' + (P.cmpName === 'Last month' ? 'last month' : 'LY ' + esc(P.fullLab)) + ': ' + fv(m, f.perDay, f.perDay < 10 ? m.dec : 0) + '/day for ' + P.left + ' days</span></div>' : '';
   return '<div class="x-card' + (on ? ' on' : '') + '" data-xm="' + m.k + '"><div class="l">' + esc(sh(m)) + (unit(m) ? ' <span>' + esc(unit(m)) + '</span>' : '') + '</div>' +
     '<div class="v">' + fv(m, f.cy) + '</div><div class="c">' + (f.ly == null || (!f.ly && !f.lyFull) ? '<span class="x-chip nt">new</span> ' + (P.lyT < (HI.START || '2025-04-01') ? 'the history starts on 1 Apr 2025' : 'nothing ' + P.vs) : chip(m, f.g) + ' vs ' + fv(m, f.ly) + ' ' + P.vs) + '</div>' + bar +
     '<div class="s">' + s1 + s2 + '</div>' + need + (extra || '') + '</div>';
@@ -12792,6 +12874,7 @@ function board(cfg) {
   var m = M(cur), live = function (k) { var f = figs(M(k), 'ro', HOME, P); return f.cy || f.ly || f.lyFull; }, cards = (cfg.cards || keys).filter(function (k) { return M(k) && (k === cur || live(k)); });
   keys = keys.filter(function (k) { return k === cur || live(k); });
   var h = periodBar(P) + errNote() + (cfg.top ? cfg.top(P) : '');
+  h += srcGap(m, P);
   h += '<div class="x-cards" data-xmgrp="' + cfg.id + 'M">' + cards.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, k === cur); }).join('') + '</div>';
   if (keys.length > cards.length) h += '<div class="x-mchips" data-xmgrp="' + cfg.id + 'M">' + keys.map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>';
   h += '<div class="x-g2">' + H.panel(esc(sh(m)) + ' — sales areas', saChart(m, P), esc(unit(m) || 'nos') + ' · bar = this period, thin bar = last year, red mark = target') +
@@ -12802,7 +12885,7 @@ function board(cfg) {
   h += '<p class="x-note">' + esc(m.l) + (unit(m) ? ' (' + unit(m) + ')' : '') + '. ' + (P.cmpName === 'Last month' ? 'Compared with the same days of last month, as there is nothing last year' : 'Last year = the same dates a year earlier') + (P.partial ? '; “' + cap(P.fullLab) + '” = ' + P.vs + '’s ' + P.fullLab + ' in full' : '') + '. ' + srcNote(m) + '</p>';
   return h;
 }
-function srcNote(m) { return ({ sf: 'Source: Spotfire item-wise sales (SAP billing).', vd: 'Source: HP Gas web Vitran dashboard.', nc: 'Source: HP Gas web NC release.', mi: 'Source: MI report (CDCMS).', dp: 'Source: CDCMS payments.', dbc: 'Source: DBC release.' })[m.src] || ''; }
+function srcNote(m) { return ({ arb: 'Source: ARB portal order book (cancelled and rejected orders earn nothing) + Suraksha hose billed from the plant × ₹' + fmt(+((S.settings && S.settings.hoseRate) || 51.17), 2) + '.', sf: 'Source: Spotfire item-wise sales (SAP billing).', vd: 'Source: HP Gas web Vitran dashboard.', nc: 'Source: HP Gas web NC release.', mi: 'Source: MI report (CDCMS).', dp: 'Source: CDCMS payments.', dbc: 'Source: DBC release.' })[m.src] || ''; }
 
 /* ================= pages ================= */
 var SALES = ['tot', 'dom', 'nd', 'blk', 'k14', 'k19', 'k5nd', 'k5dom', 'k10', 'k47', 'k425', 'k2', 'flame'];
@@ -12823,6 +12906,11 @@ document.addEventListener('click', function (e) { var a = e.target.closest('a.x-
 
 PAGES.xNavya = function () {
   return subBar('xNavya') + board({ id: 'xn', prevMonth: true, metrics: ['n10', 'n10n', 'n10d', 'nvNd', 'nvDom', 'k10'], cards: ['n10', 'n10n', 'n10d', 'nvNd', 'nvDom'], def: 'n10' });
+};
+PAGES.xArb = function () {
+  return subBar('arb') + board({ id: 'xa', metrics: ['arb', 'arbP', 'arbH', 'arbN'], def: 'arb', top: function (P) {
+    var D = arbData(); return D.hTo && D.hTo < P.T ? '<p class="note warn">Plant hose billing is in only up to ' + esc(dl(D.hTo)) + ' (the plant file). Hoses billed after that are in no figure until a newer file comes. Last year had no plant file, so the like-for-like growth is on “Portal orders ORC”.</p>' : '';
+  } });
 };
 PAGES.xEkyc = function () { return subBar('xEkyc') + board({ id: 'xe', metrics: ['ekyc'], def: 'ekyc', extra: function (m, P) { return cmpMini(['ekyc'], P); } }); };
 PAGES.xMi = function () { return subBar('xMi') + board({ id: 'xmi', metrics: ['mi', 'hose', 'insp'], def: 'mi', extra: function (m, P) { return cmpMini(['mi'], P); } }); };
@@ -12909,7 +12997,7 @@ function positionTable(P) {
 document.addEventListener('click', function (e) { var a = e.target.closest('a[data-xcm]'); if (a) { e.preventDefault(); S.ui.xcM = a.dataset.xcm; A.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, true);
 
 /* ---------------- Distributors ---------------- */
-var DM = ['tot', 'dom', 'nd', 'k14', 'k19', 'k5nd', 'nvNd', 'ref', 'ekyc', 'mi', 'hose', 'n10', 'nc', 'dacPct'];
+var DM = ['tot', 'dom', 'nd', 'k14', 'k19', 'k5nd', 'nvNd', 'arb', 'arbP', 'ref', 'ekyc', 'mi', 'hose', 'n10', 'nc', 'dacPct'];
 PAGES.xDist = function () {
   var P = period(); if (!ready(P)) return subBar('xDist') + loading(P);
   var ds = homeDists().sort(function (a, b) { return (distSa(a) || '').localeCompare(distSa(b) || '') || distName(a).localeCompare(distName(b)); });
@@ -12930,7 +13018,7 @@ PAGES.xDist = function () {
     h += H.panel(esc(sh(m)) + ' — ' + esc(tc(distName(cur))), '<div class="x-mchips" data-xmgrp="xdM">' + ['tot', 'dom', 'nd', 'ref', 'ekyc', 'mi', 'n10'].map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === mk) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>' + distMonths(m, cur, P), 'Month by month, this FY against last FY');
   }
   // every distributor, key parameters side by side
-  var keyM = ['tot', 'ekyc', 'mi', 'n10'];
+  var keyM = ['tot', 'ekyc', 'mi', 'arb', 'n10'];
   var saF = S.ui.xdlSa || '';
   var rows = ds.filter(function (k) { return !saF || distSa(k) === saF; }).map(function (k) { var o = { code: k, name: distName(k), sa: distSa(k) }; keyM.forEach(function (q) { var f = figs(M(q), 'dist', k, P); o[q] = f.cy; o[q + 'g'] = f.g; o[q + 'l'] = f.lyFull; }); return o; });
   var cols2 = [{ k: 'name', l: 'Distributor', fmt: function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(tc(r.name)) + '</a> <span class="muted small">' + esc(r.code) + '</span>'; } }, { k: 'sa', l: 'Sales area', get: function (r) { return cap(r.sa); } }];
@@ -12947,12 +13035,12 @@ function distMonths(m, code, P) {
 }
 
 /* ---------------- Overview ---------------- */
-var OV = [['Sales (MT)', ['tot', 'dom', 'nd', 'blk', 'k19', 'k5nd']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
+var OV = [['Sales (MT)', ['tot', 'dom', 'nd', 'blk', 'k19', 'k5nd']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['ARB (₹ lakh)', ['arb', 'arbP']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
 PAGES.overview = function () {
   var P = period(); if (!ready(P)) return subBar('overview') + loading(P);
   var h = subBar('overview') + periodBar(P) + errNote();
   var top = ['tot', 'dom', 'nd', 'n10', 'ekyc', 'mi'];
-  h += '<div class="x-cards">' + top.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="' + goOf(k) + '" data-xmk='); }).join('') + arbCard() + '</div>';
+  h += '<div class="x-cards">' + top.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="' + goOf(k) + '" data-xmk='); }).join('') + card(M('arb'), figs(M('arb'), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="xArb" data-xmk=') + '</div>';
   // scorecard: every parameter, one line each
   var rows = []; OV.forEach(function (g) { g[1].forEach(function (k) { var m = M(k); if (m) rows.push({ grp: g[0], k: k, m: m, name: sh(m), f: figs(m, 'ro', HOME, P) }); }); });
   var cols = [{ k: 'grp', l: 'Area', get: function (r) { return r.grp; } }, { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-go="' + goOf(r.k) + '">' + esc(r.name) + '</a>' + (unit(r.m) ? ' <span class="muted small">' + esc(unit(r.m)) + '</span>' : ''); } },
@@ -12966,7 +13054,7 @@ PAGES.overview = function () {
   groups.push(['Target', P.partial ? 3 : 2]);
   h += H.panel('Lucknow RO — every parameter', A.tableBlock('xoSc', { search: false, title: 'Lucknow RO scorecard ' + P.label, file: 'LLRO_scorecard_' + P.F + '_' + P.T, cols: cols, groups: groups, rows: rows }), esc(P.label), null, true);
   // sales areas: growth on each parameter
-  var hk = ['tot', 'dom', 'nd', 'k5nd', 'n10', 'ekyc', 'mi', 'ref'];
+  var hk = ['tot', 'dom', 'nd', 'k5nd', 'n10', 'ekyc', 'mi', 'arb', 'ref'];
   var srows = SAS.map(function (sa) { var o = { sa: sa }; hk.forEach(function (k) { var f = figs(M(k), 'sa', HOME + '|' + sa, P); o[k] = f.cy; o[k + 'g'] = f.g; }); return o; });
   var ro = { sa: 'RO' }; hk.forEach(function (k) { var f = figs(M(k), 'ro', HOME, P); ro[k] = f.cy; ro[k + 'g'] = f.g; });
   var hc = [{ k: 'sa', l: 'Sales area', get: function (r) { return r.sa === 'RO' ? 'Lucknow RO' : cap(r.sa); } }];
@@ -12978,16 +13066,16 @@ PAGES.overview = function () {
   return h;
 };
 /* plain-language reading of the period: what moved, where, and who */
-function insights(P) {
+function insights(P, ks) {
   var out = [];
-  ['dom', 'nd', 'k5nd', 'ekyc', 'mi'].forEach(function (k) {
+  (ks || ['dom', 'nd', 'k5nd', 'ekyc', 'mi']).forEach(function (k) {
     var m = M(k), f = figs(m, 'ro', HOME, P); if (f.cy == null || f.ly == null || f.g == null) return;
     var sas = SAS.map(function (sa) { var x = figs(m, 'sa', HOME + '|' + sa, P); return { sa: sa, d: (x.cy || 0) - (x.ly || 0), g: x.g }; }).sort(function (a, b) { return a.d - b.d; });
     var worst = sas[0], best = sas[sas.length - 1], u = unit(m) ? ' ' + unit(m) : '';
     var s = '<b>' + esc(sh(m)) + '</b> ' + (f.g >= 0 ? 'up ' : 'down ') + gtxt(m, Math.abs(f.g)).replace(/^[+−]/, '') + ' (' + fv(m, f.cy) + ' against ' + fv(m, f.ly) + u + ').';
     if (f.g < 0 && worst.d < 0) s += ' Biggest fall: ' + cap(worst.sa) + ' (' + fv(m, worst.d) + u + ', ' + gtxt(m, worst.g) + ').';
     if (best.d > 0) s += ' Best: ' + cap(best.sa) + ' (+' + fv(m, best.d) + u + ').';
-    if (P.partial && f.perDay != null && f.need > 0) s += ' To reach last year’s ' + P.fullLab + ': ' + fv(m, f.perDay, 0) + u + ' a day for the ' + P.left + ' days left.';
+    if (P.partial && f.perDay != null && f.need > 0) s += ' To reach last year’s ' + P.fullLab + ': ' + fv(m, f.perDay, f.perDay < 10 ? m.dec : 0) + u + ' a day for the ' + P.left + ' days left.';
     out.push({ s: s, bad: f.g < 0 });
   });
   // distributors with the largest domestic fall
@@ -12996,12 +13084,46 @@ function insights(P) {
   if (!out.length) return '';
   return H.panel('What the numbers say', '<ul class="x-ins">' + out.map(function (o) { return '<li class="' + (o.bad ? 'b' : 'g') + '">' + o.s + '</li>'; }).join('') + '</ul>', esc(P.label));
 }
-function goOf(k) { var m = M(k); if (!m) return 'overview'; if (/^(n10|n10n|n10d|nvNd|nvDom|k10)$/.test(k)) return 'xNavya'; if (k === 'ekyc') return 'xEkyc'; if (/^(mi|hose|insp)$/.test(k)) return 'xMi'; if (m.src === 'sf') return 'sales'; if (/^(ref|dacPct|bk|dc|otp|pay)$/.test(k)) return 'dac'; return 'cmp'; }
+function goOf(k) { var m = M(k); if (!m) return 'overview'; if (/^(n10|n10n|n10d|nvNd|nvDom|k10)$/.test(k)) return 'xNavya'; if (k === 'ekyc') return 'xEkyc'; if (/^arb/.test(k)) return 'xArb'; if (/^(mi|hose|insp)$/.test(k)) return 'xMi'; if (m.src === 'sf') return 'sales'; if (/^(ref|dacPct|bk|dc|otp|pay)$/.test(k)) return 'dac'; return 'cmp'; }
 function arbCard() {
   var F = S.V && S.V.roF; if (!F || F.arbFy == null) return '';
   var ly = F.arbFyLy, g = ly ? (F.arbFy - ly) / ly * 100 : null;
   return '<div class="x-card" data-go="arb" style="cursor:pointer"><div class="l">ARB ORC <span>₹ lakh · FY to date</span></div><div class="v">' + fmt(F.arbFy / 1e5, 2) + '</div><div class="c">' + (g != null ? chip({ u: '' }, g) + ' vs ' + fmt(ly / 1e5, 2) + ' last year' : 'From the ARB portal + plant hose') + '</div><div class="s"><span>This month ₹' + (F.arbM != null ? fmt(F.arbM / 1e5, 2) : '—') + ' lakh</span><span>' + (F.arbFyOrders != null ? fmt(F.arbFyOrders, 0) + ' orders' : '') + '</span></div></div>';
 }
+
+/* ================= the one-page morning brief (A4, printable; 20 Dec 2026 — draft for Tufiel's approval, not mailed) =================
+   Month to date against the same days last year, last year's whole month and the target; the sales areas; Lucknow in NCZ and
+   India; what moved. Opened as page "brief" (not in the menu); the data server can print it to PDF the same way. */
+var BR = [['Sales', [['tot', 1], ['dom', 1], ['nd', 1], ['k19', 1], ['k5nd', 2]]], ['HP Navya', [['n10', 0], ['nvNd', 0]]], ['Customers & safety', [['ekyc', 0], ['mi', 0]]], ['ARB', [['arb', 2]]], ['Deliveries', [['ref', 0], ['dacPct', 1]]]];
+PAGES.brief = function () {
+  var P = period(), PN = prevMonthMode(P); if (!HI.need(PN.mks, S.page)) return loading(P);
+  var row = function (k, dec) {
+    var m = M(k), useP = /^(n10|nvNd)$/.test(k) ? PN : P, f = figs(m, 'ro', HOME, useP), q = useP !== P;
+    return '<tr><td>' + esc(sh(m)) + (unit(m) ? ' <i>' + esc(unit(m)) + '</i>' : '') + (q ? ' <i>vs last month</i>' : '') + '</td><td class="n b">' + fv(m, f.cy, dec) + '</td><td class="n">' + fv(m, f.ly, dec) + '</td><td class="n ' + (f.g == null ? '' : f.g >= 0 ? 'up' : 'dn') + '">' + (f.g == null ? '—' : gtxt(m, f.g)) + '</td><td class="n">' + (P.partial ? fv(m, f.lyFull, dec) : '') + '</td><td class="n">' + (f.tFull != null ? fv(m, f.tFull, dec) : '—') + '</td><td class="n">' + (f.ach != null ? '<span class="x-ach ' + achCls(f.ach) + '">' + fmt(f.ach, 0) + '%</span>' : '—') + '</td></tr>';
+  };
+  var h = '<div class="x-brief"><header><div><b>Lucknow LPG Regional Office</b><span>HPCL · North Central Zone</span></div><div class="t"><b>Daily performance brief</b><span>' + esc(P.label) + ' · ' + esc(dl(P.F)) + ' – ' + esc(dl(P.T)) + ' · against the same days last year</span></div></header>';
+  h += '<table class="bt"><thead><tr><th>Parameter</th><th>Month to date</th><th>Last year<br>same days</th><th>Growth</th><th>Last year<br>' + esc(P.fullLab) + '</th><th>Month<br>target</th><th>Ach. of<br>pro-rata</th></tr></thead><tbody>';
+  BR.forEach(function (g) { h += '<tr class="g"><td colspan="7">' + esc(g[0]) + '</td></tr>'; g[1].forEach(function (x) { if (M(x[0])) h += row(x[0], x[1]); }); });
+  h += '</tbody></table>';
+  // sales areas
+  var hk = [['dom', 'Domestic'], ['nd', 'ND packed'], ['k5nd', '5 kg FTL+FTR'], ['ekyc', 'e-KYC'], ['mi', 'MI'], ['arb', 'ARB ORC'], ['n10', 'Navya NC']];
+  h += '<h3>Sales areas — growth against the same days last year</h3><table class="bt sa"><thead><tr><th>Sales area</th>' + hk.map(function (x) { return '<th>' + esc(x[1]) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  SAS.concat(['RO']).forEach(function (sa) {
+    h += '<tr' + (sa === 'RO' ? ' class="tot"' : '') + '><td>' + (sa === 'RO' ? 'Lucknow RO' : esc(cap(sa))) + '</td>' + hk.map(function (x) {
+      var m = M(x[0]), useP = x[0] === 'n10' ? PN : P, f = sa === 'RO' ? figs(m, 'ro', HOME, useP) : figs(m, 'sa', HOME + '|' + sa, useP);
+      return '<td class="n ' + (f.g == null ? '' : f.g >= 0 ? 'up' : 'dn') + '">' + (f.g == null ? '—' : gtxt(m, f.g)) + '<small>' + fv(m, f.cy, x[0] === 'arb' ? 2 : 0) + '</small></td>';
+    }).join('') + '</tr>';
+  });
+  h += '</tbody></table><p class="bn">Navya NC against the same days of last month (nothing last year). ARB in ₹ lakh.</p>';
+  // NCZ and India
+  var pos = ['ekyc', 'mi', 'ref', 'n10'].map(function (k) { var m = M(k), rs = roFigs(m, P), me = rs.filter(function (r) { return r.ro === HOME; })[0] || {}, z = rs.filter(function (r) { return r.zone === MYZONE; }); var byG = me.rgZ != null; return '<div><b>' + esc(sh(m)) + '</b><span>' + (byG ? 'Growth rank ' + me.rgZ + ' of ' + z.length + ' in NCZ · ' + me.rgA + ' of ' + rs.length + ' in India' : 'Volume rank ' + (me.rcyZ || '—') + ' of ' + z.length + ' in NCZ · ' + (me.rcyA || '—') + ' of ' + rs.length + ' in India') + '</span></div>'; }).join('');
+  h += '<h3>Lucknow among regional offices</h3><div class="bpos">' + pos + '</div>';
+  // what moved
+  var ins = insights(P, ['dom', 'nd', 'ekyc', 'mi']).replace(/^[\s\S]*?<ul class="x-ins">/, '<ul class="x-ins">').replace(/<\/ul>[\s\S]*$/, '</ul>');
+  h += '<h3>What moved</h3>' + ins.replace(/<a [^>]*>/g, '').replace(/<\/a>/g, '');
+  h += '<footer>Sources: Spotfire item-wise sales (SAP billing), HP Gas web (Vitran, NC release, MI), ARB portal + plant hose billing. Figures up to ' + esc(dl(P.T)) + '. Full detail: LLRO Dashboard.</footer></div>';
+  return h;
+};
 
 /* ================= menu ================= */
 var GROUPS = [
@@ -13010,7 +13132,7 @@ var GROUPS = [
   ['xNavya', 'HP Navya', 'navya', [['xNavya', 'Performance'], ['navya', 'Today & month targets']]],
   ['xEkyc', 'e-KYC', 'ekyc', [['xEkyc', 'Performance'], ['ekyc', 'Coverage & pending'], ['repEkyc', 'Distributor report']]],
   ['xMi', 'MI & safety', 'mi', [['xMi', 'Performance'], ['mi', 'Coverage & exceptions'], ['repMi', 'Distributor report']]],
-  ['arb', 'ARB', 'arb', [['arb', 'ARB'], ['arbstk', 'Stock by item']]],
+  ['arb', 'ARB', 'arb', [['xArb', 'Performance'], ['arb', 'Orders, hose & vendors'], ['arbstk', 'Stock by item']]],
   ['cmp', 'Zone & All-India', 'national', [['cmp', 'RO comparison'], ['tracker', 'Market share (LPG Tracker)']]],
   ['xDist', 'Distributors', 'dist', [['xDist', 'Scorecard'], ['card', 'Report card']]],
   ['live', 'Operations', 'book', [['live', 'Live today'], ['booking', 'Booking status'], ['book', 'Bookings & stock'], ['dac', 'Deliveries & DAC'], ['digital', 'HP Pay & digital'], ['cyl', 'Cylinder stock'], ['rec', 'Stock recovery'], ['repPb', 'Pending bookings']]],
@@ -13019,19 +13141,20 @@ var GROUPS = [
 ];
 var GI = {}, OF = {};
 GROUPS.forEach(function (g) { GI[g[0]] = { id: g[0], label: g[1], icon: g[2], sub: g[3] }; g[3].forEach(function (s) { OF[s[0]] = g[0]; A.PAGE_TITLE[s[0]] = g[1] + (g[3].length > 1 ? ' · ' + s[1] : ''); }); if (A.ICON && !A.ICON[g[0]]) A.ICON[g[0]] = A.ICON[g[2]] || A.ICON.kpi; });
+if (A.ICON) A.ICON.xArb = A.ICON.arb;
 var REDIRECT = { command: 'overview', ask: 'overview', kpi: 'overview', sa: 'overview', dist: 'xDist', national: 'cmp', period: 'overview', trends: 'overview', sadash: 'overview' };
 // sub pages that were whole pages keep their own drawing; the sub-tab bar goes on top
-GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|cmp|xDist)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
+GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|xArb|cmp|xDist|brief)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
 // the All-India page's "Open LPG Tracker" note is not needed inside the group
 A.NAV.length = 0;
-A.NAV.push(['Lucknow LPG RO', GROUPS.slice(0, 9).map(function (g) { return [g[0], g[1]]; })]);
+A.NAV.push(['Lucknow LPG RO', GROUPS.slice(0, 9).map(function (g) { return [g[0] === 'arb' ? 'xArb' : g[0], g[1]]; })]);
 A.NAV.push(['Inspection', [['insp', 'Inspection & MDG']]]);
 A.NAV.push(['Owner', [['admin', 'Setup']]]);
 var origRender = A.renderPage;
 A.renderPage = function () {
   if (REDIRECT[S.page]) S.page = REDIRECT[S.page];
   origRender.apply(this, arguments);
-  var gid = OF[S.page] || S.page, rail = document.getElementById('rail');
+  var gid = OF[S.page] || S.page; if (gid === 'arb') gid = 'xArb'; var rail = document.getElementById('rail');
   if (rail) [].forEach.call(rail.querySelectorAll('.nav[data-page]'), function (b) { if (b.dataset.page === gid) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   var bn = document.getElementById('bnav');
   if (bn && H.icon) bn.innerHTML = [['overview', 'Overview'], ['sales', 'Sales'], ['xNavya', 'Navya'], ['xDist', 'Distributors'], ['more', 'More']].map(function (p) { return '<button type="button" ' + (p[0] === 'more' ? 'data-act="more"' : 'data-page="' + p[0] + '"') + (gid === p[0] ? ' aria-current="page"' : '') + '>' + H.icon(p[0] === 'more' ? 'more' : GI[p[0]].icon) + '<span>' + p[1] + '</span></button>'; }).join('');
