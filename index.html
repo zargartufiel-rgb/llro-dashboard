@@ -11284,7 +11284,7 @@ var HM = [
   { k: 'n2', grp: 'New connections (ND)', l: 'NC 2 kg Appu', u: 'nos', dec: 0, src: 'nc', f: g('n2') }
 ];
 var HK = {}; HM.forEach(function (m) { HK[m.k] = m; });
-A.HIST = { HM: HM, HK: HK, rawSum: rawSum, rawDay: rawDay, need: need, loadIdx: loadIdx, monthsOf: monthsOf, state: HS };
+A.HIST = { HM: HM, HK: HK, rawSum: rawSum, rawDay: rawDay, need: need, loadIdx: loadIdx, monthsOf: monthsOf, state: HS, targets: function () { return targets.apply(null, arguments); }, keysOf: keysOf, covered: covered, lastDay: lastDay, START: START };
 function val(m, o) { var v = m.f(o); return v == null || !isFinite(v) ? null : v; }
 function lyD(d) { var y = +d.slice(0, 4) - 1, md = d.slice(5); if (md === '02-29') md = '02-28'; return y + '-' + md; }
 function growth(a, b) { return a != null && b ? (a - b) / Math.abs(b) * 100 : null; }
@@ -11810,6 +11810,7 @@ function dgpBlock() {
    the sales-area target shared by those 14.2 kg targets); otherwise the sales-area target shared by the distributor's figure
    in the same days last year (this FY's share when it had none last year). Every target says where it came from. */
 var PH_KEYS = (function () { var o = {}; for (var k in PAGE_KEYS) o[k] = PAGE_KEYS[k]; o.dist = DP_KEYS; o.navya = ['n10', 'k10']; return o; })();
+A.PAGE_KEYS = PAGE_KEYS; A.PH_KEYS = PH_KEYS;   // v10 (20 Dec 2026) drops the blocks on pages whose period view is now its own tab
 var PH_KG = { k14: 14.2, k19: 19, flame: 19 };
 function phSheet(mk) { var t = HS.idx && HS.idx.dtg; return (t && t[mk]) || null; }
 /* month target in MT from the RO sheet for one distributor (null when the sheet has none for that month or parameter) */
@@ -12385,5 +12386,692 @@ PAGES.checks = function () {
 };
 })(App);
 </script>
+
+
+
+<!--x10-start-->
+<style id="x10-css">
+/* ============================================================
+   v10 look (20 Dec 2026, Tufiel: "brighter, decent, warm colours, highly professional"): warm paper background,
+   deep indigo-navy rail, HPCL red as the brand mark, saffron for highlights, navy for this year and sand for last year.
+   ============================================================ */
+:root[data-theme="warm"]{
+  --bg:#f7f3ee; --surface:#ffffff; --surface-2:#fbf8f4; --surface-3:#f1ebe3; --ink:#1f2430; --ink-2:#454b58; --muted:#7a7470; --line:#ebe3d8; --line-2:#dccfbf;
+  --rail:#1b2a4a; --rail-ink:#d7dbe6; --rail-hi:#ffffff; --rail-act:#2c4170;
+  --accent:#1f4e8c; --accent-2:#173d70; --accent-ink:#ffffff; --accent-soft:#e8eef8; --home:#1f4e8c; --zone:#c98a2b; --other:#cfc6ba;
+  --good:#1d7a46; --good-bg:#e3f3e8; --warn:#a86200; --warn-bg:#fdf0d8; --bad:#b3261e; --bad-bg:#fbe5e2; --none-bg:#f3eee8;
+  --s1:#1f4e8c; --s2:#d9822b; --s3:#2a8c6a; --s4:#b3261e; --s5:#7b5aa6; --s6:#3c8dbc; --s7:#8a6d3b; --s8:#c2577a;
+  --grid:#efe8df; --shadow:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.06);
+  --cy:#1f4e8c; --lyc:#d9c4a3; --tg:#b3261e; --brand:#c8102e; --saffron:#e8890c;
+  --f-ui:"Source Sans 3","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --f-num:"Source Sans 3","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --r:12px; color-scheme:light;
+}
+:root[data-theme="dark"]{--cy:#6fa1e6;--lyc:#7a6a55;--tg:#f08080;--brand:#e5484d;--saffron:#f0a030}
+:root[data-theme="light"]{--cy:#1f5fcc;--lyc:#c9d2da;--tg:#b42626;--brand:#c8102e;--saffron:#e8890c}
+[data-theme="warm"] body{background:var(--bg);font-family:var(--f-ui);font-feature-settings:"tnum" 1,"lnum" 1}
+[data-theme="warm"] #rail{background:linear-gradient(180deg,#1b2a4a 0%,#16223d 100%)}
+[data-theme="warm"] #rail .brand .logo{background:var(--brand);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+[data-theme="warm"] #rail .nav{border-radius:10px;font-weight:500}
+[data-theme="warm"] #rail .nav[aria-current="page"]{background:#ffffff;color:#1b2a4a;box-shadow:inset 3px 0 0 var(--saffron)}
+[data-theme="warm"] #rail .nav[aria-current="page"] svg{color:var(--saffron)}
+[data-theme="warm"] #rail .navsec{color:#9aa6c2;letter-spacing:.02em;text-transform:none;font-size:12px}
+[data-theme="warm"] .panel{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);background:var(--surface)}
+[data-theme="warm"] .panel .ph{border-bottom:1px solid var(--line)}
+[data-theme="warm"] .panel .ph h2{font-size:16px;font-weight:650;color:var(--ink)}
+[data-theme="warm"] table.t th{background:var(--surface-2);color:var(--ink-2);font-weight:600}
+[data-theme="warm"] table.t tr.tot td{background:#f6efe5;font-weight:650}
+[data-theme="warm"] .seg button[aria-pressed="true"]{background:var(--rail);color:#fff;border-color:var(--rail)}
+[data-theme="warm"] .topbar{background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line)}
+[data-theme="warm"] .btn{border-radius:8px}
+/* the ask bar is removed (20 Dec 2026) */
+.askrow,.askhero{display:none!important}
+
+/* ---- v10 building blocks ---- */
+.x-subtabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:0}
+.x-subtabs button{border:0;background:none;padding:9px 14px 10px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.x-subtabs button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--saffron)}
+.x-subtabs button:hover{color:var(--ink)}
+.x-pbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;box-shadow:var(--shadow);position:sticky;top:var(--x-top,64px);z-index:30}
+.x-pbar .x-plab{font-weight:650;color:var(--ink)}
+.x-pbar .x-plab small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.x-pbar label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.x-pbar input[type=date],.x-pbar input[type=month],.x-pbar select{font:inherit;padding:5px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface)}
+.x-pbar .x-sp{flex:1}
+.x-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.x-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.x-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.x-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;box-shadow:var(--shadow);position:relative;cursor:default}
+.x-card[data-xm]{cursor:pointer}
+.x-card[data-xm]:hover{border-color:var(--line-2)}
+.x-card.on{outline:2px solid var(--cy);outline-offset:-2px}
+.x-card .l{font-size:13px;color:var(--ink-2);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.x-card .l span{color:var(--muted);font-weight:400}
+.x-card .v{font-size:28px;font-weight:700;color:var(--ink);line-height:1.15;margin:6px 0 2px;letter-spacing:-.01em}
+.x-card .v small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
+.x-card .c{font-size:13px;color:var(--ink-2)}
+.x-card .bar{height:6px;border-radius:4px;background:var(--surface-3);margin:10px 0 6px;position:relative;overflow:visible}
+.x-card .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--cy)}
+.x-card .bar b{position:absolute;top:-3px;width:2px;height:12px;background:var(--tg)}
+.x-card .s{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.x-chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:650;line-height:18px}
+.x-chip.up{background:var(--good-bg);color:var(--good)}
+.x-chip.dn{background:var(--bad-bg);color:var(--bad)}
+.x-chip.nt{background:var(--none-bg);color:var(--muted)}
+.x-g2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+@media (max-width:1100px){.x-g2{grid-template-columns:1fr}}
+.x-mchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.x-mchips button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.x-mchips button[aria-pressed="true"]{background:var(--cy);border-color:var(--cy);color:#fff}
+.x-svg{width:100%;height:auto;display:block}
+.x-svg text{font-family:var(--f-ui);font-size:12px;fill:var(--muted)}
+.x-svg .lab{fill:var(--ink-2);font-weight:600}
+.x-svg .val{fill:var(--ink);font-weight:650}
+.x-svg .gl{stroke:var(--grid);stroke-width:1}
+td.x-up{color:var(--good);font-weight:600} td.x-dn{color:var(--bad);font-weight:600}
+td .x-ach{display:inline-block;min-width:46px;text-align:right;padding:1px 6px;border-radius:6px;font-weight:650}
+.x-ach.g{background:var(--good-bg);color:var(--good)} .x-ach.w{background:var(--warn-bg);color:var(--warn)} .x-ach.b{background:var(--bad-bg);color:var(--bad)}
+tr.x-home td{background:var(--accent-soft)!important;font-weight:650}
+tr.x-zone td{background:#fdf6ea}
+.x-heat td.h{text-align:right;font-weight:600}
+.x-note{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+.x-pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.x-pick select,.x-pick input{font:inherit;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);min-width:280px}
+.x-empty{padding:28px;text-align:center;color:var(--muted)}
+.x-rank{font-size:30px;font-weight:700;color:var(--ink)} .x-rank small{font-size:13px;color:var(--muted);font-weight:500}
+@media (max-width:700px){.x-pbar{position:static}.x-card .v{font-size:24px}.x-pick select{min-width:0;width:100%}}
+@media print{.x-pbar{position:static;box-shadow:none}.x-subtabs{display:none}}
+.x-ins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.x-ins li{padding:9px 12px 9px 14px;border-radius:8px;background:var(--surface-2);border-left:4px solid var(--line-2);line-height:1.45}
+.x-ins li.b{border-left-color:var(--bad)} .x-ins li.g{border-left-color:var(--good)}
+</style>
+<script id="x10-js">
+/* ============================================================
+   LLRO Dashboard v10 (20 Dec 2026, Tufiel): one clean menu and one way of showing every figure.
+   Menu: Overview · Sales · HP Navya · e-KYC · MI & safety · ARB · Zone & All-India · Distributors · Operations ·
+   Inspection & MDG · Setup (owner). Pages that showed the same figures again (Command centre, Ask the dashboard, KPI deep
+   dive, Sales areas, AOP tracker as a page of its own, All-India & NCZ, Period & history, Trends) are gone from the menu;
+   their detail pages stay as sub-tabs under the topic they belong to.
+   Every period table: this period · last year same period · growth · last year whole month (or year) · target · achieved.
+   The period bar is shared by all pages (This month · Last month · a month · FY to date · last FY · from–to).
+   All figures come from the history kept by the data server (A.HIST, day by day since 1 Apr 2025).
+   ============================================================ */
+(function (A) {
+'use strict';
+var S = A.S, H = A.H, PAGES = A.PAGES, HI = A.HIST, esc = A.esc, fmt = A.fmt, dLabel = A.dLabel, U = A.U;
+var HOME = A.HOME || 'LUCKNOW', SAS = A.SAS || ['ETAWAH', 'JHANSI', 'KANPUR', 'LUCKNOW', 'SITAPUR'];
+if (!HI || !PAGES) return;
+var cap = A.cap || function (s) { return String(s || '').toLowerCase().replace(/\b\w/g, function (c) { return c.toUpperCase(); }); };
+var tc = A.title || cap;
+/* RO → zone (from the distributor master of the history; the RO rows of the index carry no zone) */
+var ZONE_OF = { BHUBANESWAR: 'EZ', DURGAPUR: 'EZ', KOLKATA: 'EZ', RAIPUR: 'EZ', RANCHI: 'EZ', SAMBALPUR: 'EZ', SILIGURI: 'EZ', GORAKHPUR: 'NCZ', LUCKNOW: 'NCZ', MUZAFFARPUR: 'NCZ', PATNA: 'NCZ', PURNEA: 'NCZ', VARANASI: 'NCZ', AHMEDABAD: 'NWZ', INDORE: 'NWZ', JABALPUR: 'NWZ', JAIPUR: 'NWZ', JODHPUR: 'NWZ', SURAT: 'NWZ', BAREILLY: 'NZ', CHANDIGARH: 'NZ', DELHI: 'NZ', JALANDHAR: 'NZ', JAMMU: 'NZ', LONI: 'NZ', ANANTAPUR: 'SCZ', HYDERABAD: 'SCZ', VIJAYAWADA: 'SCZ', VISAKH: 'SCZ', BANGALORE: 'SZ', CHENNAI: 'SZ', HUBLI: 'SZ', KOCHI: 'SZ', MADURAI: 'SZ', MANGALORE: 'SZ', AURANGABAD: 'WZ', GOA: 'WZ', MUMBAI: 'WZ', NAGPUR: 'WZ', PUNE: 'WZ', SOLAPUR: 'WZ', VASHI: 'WZ' };
+var ZONE_NAME = { NCZ: 'North Central', NZ: 'North', NWZ: 'North West', EZ: 'East', WZ: 'West', SZ: 'South', SCZ: 'South Central' };
+function zoneOf(ro) { var n = HI.state.idx && HI.state.idx.names && HI.state.idx.names.ro; return (n && n[ro]) || ZONE_OF[ro] || null; }
+var MYZONE = 'NCZ';
+
+/* ---------------- dates ---------------- */
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function pd(s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))); }
+function ymd(d) { return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()); }
+function add(s, n) { var d = pd(s); d.setUTCDate(d.getUTCDate() + n); return ymd(d); }
+function mStart(s) { return s.slice(0, 8) + '01'; }
+function mEnd(s) { var d = pd(mStart(s)); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return ymd(d); }
+function fyS(s) { var y = +s.slice(0, 4), m = +s.slice(5, 7); return (m >= 4 ? y : y - 1) + '-04-01'; }
+function fyE(s) { return (+fyS(s).slice(0, 4) + 1) + '-03-31'; }
+function lyOf(s) { var y = +s.slice(0, 4) - 1, md = s.slice(5); if (md === '02-29') md = '02-28'; return y + '-' + md; }
+function nDays(a, b) { return Math.round((pd(b) - pd(a)) / 864e5) + 1; }
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function monLab(s) { return MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+function fyLab(s) { var y = +fyS(s).slice(0, 4); return y + '-' + String(y + 1).slice(2); }
+function dl(s) { return +s.slice(8, 10) + ' ' + MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+function ds(s) { return +s.slice(8, 10) + ' ' + MON[+s.slice(5, 7) - 1]; }
+
+/* the last day with figures: the day on the dashboard, held to what the history has */
+function endDay() {
+  var idx = HI.state.idx, cov = idx && idx.cov, best = null;
+  if (cov) for (var k in cov) { var t = cov[k] && cov[k].to; if (t && (!best || t > best)) best = t; }
+  var e = S.current || best || ymd(new Date(Date.now() + 330 * 60000 - 864e5));
+  if (best && e > best) e = best;
+  return e;
+}
+/* the shared period: {F,T,label, lyF,lyT, fullF,fullT,fullLab, lyFullF,lyFullT, partial} */
+function period() {
+  var E = endDay(), START = HI.START || '2025-04-01', p = S.ui.gP || 'mtd', F, T, lab;
+  if (p === 'pm') { var x = add(mStart(E), -1); F = mStart(x); T = mEnd(x); lab = monLab(F); }
+  else if (p === 'mon') { var mo = S.ui.gMon || E.slice(0, 7); F = mo + '-01'; T = mEnd(F); if (T > E) T = E; lab = monLab(F) + (T < mEnd(F) ? ' to date' : ''); }
+  else if (p === 'fytd') { F = fyS(E); T = E; lab = 'FY ' + fyLab(E) + ' to date'; }
+  else if (p === 'lfy') { var z = add(fyS(E), -1); F = fyS(z); T = fyE(z); lab = 'FY ' + fyLab(z); }
+  else if (p === 'custom') { F = S.ui.gF || mStart(E); T = S.ui.gT || E; if (T > E) T = E; if (F > T) { var t0 = F; F = T; T = t0; } lab = dl(F) + ' – ' + dl(T); }
+  else { p = 'mtd'; F = mStart(E); T = E; lab = monLab(E) + ' to date'; }
+  if (F < START) F = START;
+  var fullF, fullT, fullLab;
+  if (p === 'fytd' || p === 'lfy') { fullF = fyS(F); fullT = fyE(T); fullLab = 'whole FY'; }
+  else if (F.slice(0, 7) === T.slice(0, 7)) { fullF = mStart(F); fullT = mEnd(T); fullLab = 'whole month'; }
+  else { fullF = mStart(F); fullT = mEnd(T); fullLab = 'whole months'; }
+  var o = { p: p, E: E, F: F, T: T, label: lab, lyF: lyOf(F), lyT: lyOf(T), fullF: fullF, fullT: fullT, fullLab: fullLab, lyFullF: lyOf(fullF), lyFullT: lyOf(fullT), partial: F !== fullF || T !== fullT, days: nDays(F, T) };
+  o.cmpName = 'Last year'; o.vs = 'last year';
+  o.lyLab = o.partial ? 'Last year, same days' : 'Last year';
+  o.lyFullLab = 'Last year, ' + fullLab;
+  o.left = o.partial ? Math.max(0, nDays(T, fullT) - 1) : 0;
+  o.mks = HI.monthsOf(F, T).concat(HI.monthsOf(o.lyFullF, o.lyFullT)).concat(o.partial ? HI.monthsOf(fullF, fullT).filter(function (m) { return m <= E.slice(0, 7); }) : []);
+  return o;
+}
+/* compare with the month before instead of last year (HP Navya did not exist last year) */
+function prevMonthMode(P) {
+  if (!/^(mtd|pm|mon)$/.test(P.p)) return P;
+  var o = {}; for (var k in P) o[k] = P[k];
+  var pm0 = mStart(add(P.F, -1)), shift = function (d) { var day = +d.slice(8, 10), e = mEnd(pm0); var x = pm0.slice(0, 8) + p2(day); return x > e ? e : x; };
+  o.lyF = pm0; o.lyT = shift(P.T); o.lyFullF = pm0; o.lyFullT = mEnd(pm0);
+  o.cmpName = 'Last month'; o.vs = 'last month'; o.fullLab = 'whole month';
+  o.lyLab = o.partial ? 'Last month, same days' : 'Last month'; o.lyFullLab = 'Last month, whole month';
+  o.mks = P.mks.concat(HI.monthsOf(pm0, mEnd(pm0)));
+  return o;
+}
+function periodBar(P) {
+  var E = P.E, mons = []; var m = (HI.START || '2025-04-01').slice(0, 7); while (m <= E.slice(0, 7)) { mons.push(m); var y = +m.slice(0, 4), mo = +m.slice(5, 7) + 1; if (mo > 12) { y++; mo = 1; } m = y + '-' + p2(mo); }
+  mons.reverse();
+  var h = '<div class="x-pbar" role="group" aria-label="Period">';
+  h += '<div class="x-plab">' + esc(P.label) + '<small>' + esc(dl(P.F) + (P.F !== P.T ? ' – ' + dl(P.T) : '')) + ' · compared with ' + esc(dl(P.lyF) + (P.lyF !== P.lyT ? ' – ' + dl(P.lyT) : '')) + (P.cmpName === 'Last month' ? ' (last month: nothing last year to compare)' : '') + '</small></div>';
+  h += H.seg('gP', [['mtd', 'This month'], ['pm', 'Last month'], ['mon', 'Pick a month'], ['fytd', 'FY to date'], ['lfy', 'Last FY'], ['custom', 'From – to']], P.p);
+  if (P.p === 'mon') h += '<label>Month ' + H.select('gMon', mons.map(function (x) { return [x, monLab(x + '-01')]; }), S.ui.gMon || E.slice(0, 7)) + '</label>';
+  if (P.p === 'custom') h += '<label>From <input type="date" data-xdate="gF" min="' + (HI.START || '2025-04-01') + '" max="' + E + '" value="' + P.F + '"></label><label>To <input type="date" data-xdate="gT" min="' + (HI.START || '2025-04-01') + '" max="' + E + '" value="' + P.T + '"></label>';
+  h += '<span class="x-sp"></span><div class="x-legend"><span><i style="background:var(--cy)"></i>This period</span><span><i style="background:var(--lyc)"></i>' + esc(P.cmpName || 'Last year') + '</span><span><i style="background:var(--tg)"></i>Target</span></div>';
+  return h + '</div>';
+}
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.xdate && t.value) { S.ui[t.dataset.xdate] = t.value; S.ui.gP = 'custom'; A.render(); }
+}, true);
+
+/* ---------------- metrics ---------------- */
+function isum(codes, mult) { return function (o) { var v = 0, any = false; codes.forEach(function (c) { var x = o['i:' + c]; if (x != null) { v += x; any = true; } }); return any ? v * (mult || 1) : null; }; }
+var XM = {
+  // summed over a period the split keys are only on the days they came: domestic = the domestic count, non-domestic = the rest
+  n10d: { k: 'n10d', grp: 'HP Navya', l: 'HP Navya NC — domestic', s: 'NC domestic', u: 'nos', dec: 0, src: 'nc', f: function (o) { return o.n10 == null ? null : (o.n10d || 0); } },
+  n10n: { k: 'n10n', grp: 'HP Navya', l: 'HP Navya NC — non-domestic (FTL)', s: 'NC non-domestic', u: 'nos', dec: 0, src: 'nc', f: function (o) { return o.n10 == null ? null : o.n10 - (o.n10d || 0); } },
+  nvNd: { k: 'nvNd', grp: 'HP Navya', l: 'HP Navya ND despatch (refill + FTL)', s: 'ND despatch', u: 'cyl', dec: 0, src: 'sf', f: isum(['3223210', '10KGNAVYAFTLCOMP'], 100) },
+  nvDom: { k: 'nvDom', grp: 'HP Navya', l: 'HP Navya domestic despatch', s: 'Domestic despatch', u: 'cyl', dec: 0, src: 'sf', f: isum(['5141210', '0949210'], 100) }
+};
+function M(k) { return XM[k] || HI.HK[k]; }
+function sh(m) { return m.s || ({ tot: 'Total LPG', dom: 'Domestic', nd: 'Non-domestic packed', blk: 'Bulk', k14: '14.2 kg', k5dom: '5 kg domestic', k5nd: '5 kg FTL + FTR', k19: '19 kg', k47: '47.5 kg', k425: '425 kg', k2: '2 kg Appu', k10: '10 kg composite', flame: 'Flame Plus', razor: 'Razor', ref: 'Refills delivered', bk: 'Bookings', dc: 'Delivery confirmations', otp: 'OTP DAC', dacPct: 'DAC %', pay: 'Payments', ekyc: 'e-KYC done', mi: 'Mandatory inspections', insp: 'Safety inspections', hose: 'Hoses changed', dbc: 'DBC released', nc: 'ND new connections', n10: 'HP Navya NC', n5f: '5 kg FTL NC', n19: '19 kg NC', n14: '14.2 kg ND NC', n47: '47.5 kg NC', n2: '2 kg NC', dpShare: 'Online payment share', dpOnline: 'Online payments' }[m.k] || m.l); }
+function unit(m) { return m.u === 'nos' ? '' : m.u; }
+function isPct(m) { return m.u === '%'; }
+function v(m, o) { if (!o) return null; var x = m.f(o); return x == null || !isFinite(x) ? null : x; }
+function sum(m, lvl, key, a, b) { return v(m, HI.rawSum(lvl, key, a, b)); }
+function growth(m, cy, ly) { if (cy == null || ly == null) return null; if (isPct(m)) return cy - ly; if (!ly || (ly > 0 && cy > 50 * ly)) return null; return (cy - ly) / Math.abs(ly) * 100; }   // a base too small to compare (a new product) gives no growth
+function fv(m, x, dec) { if (x == null) return '<span class="muted">—</span>'; if (Math.abs(x) < 0.5 * Math.pow(10, -(m.dec || 0))) x = 0; return isPct(m) ? fmt(x, dec != null ? dec : m.dec) + '%' : fmt(x, dec != null ? dec : m.dec); }
+function gtxt(m, g) { if (g == null) return '—'; return (g > 0 ? '+' : g < 0 ? '−' : '') + fmt(Math.abs(g), 1) + (isPct(m) ? ' pp' : '%'); }
+function chip(m, g) { if (g == null) return '<span class="x-chip nt">—</span>'; return '<span class="x-chip ' + (g > 0.05 ? 'up' : g < -0.05 ? 'dn' : 'nt') + '">' + gtxt(m, g) + '</span>'; }
+function achCls(a) { return a == null ? '' : a >= 100 ? 'g' : a >= 90 ? 'w' : 'b'; }
+function achTxt(a) { return a == null ? '<span class="muted">—</span>' : '<span class="x-ach ' + achCls(a) + '">' + fmt(a, 0) + '%</span>'; }
+/* one entity's figures for the period */
+function figs(m, lvl, key, P, share) {
+  var cy = sum(m, lvl, key, P.F, P.T), ly = sum(m, lvl, key, P.lyF, P.lyT), lyFull = P.partial ? sum(m, lvl, key, P.lyFullF, P.lyFullT) : ly;
+  var t = null, tFull = null;
+  if (m.kpi) { try { var a = HI.targets(m, lvl, key, P.F, P.T, share); t = a.t; if (P.partial) { var b = HI.targets(m, lvl, key, P.fullF, P.fullT, share); tFull = b.t; } else tFull = t; } catch (e) {} }
+  var o = { cy: cy, ly: ly, g: growth(m, cy, ly), lyFull: lyFull, t: t, tFull: tFull, ach: t && cy != null ? cy / t * 100 : null };
+  // to match last year's whole month: what is still needed, per remaining day
+  o.need = !isPct(m) && P.partial && lyFull != null && cy != null ? lyFull - cy : null;
+  o.perDay = o.need != null && P.left > 0 ? Math.max(0, o.need) / P.left : null;
+  o.pace = !isPct(m) && cy != null && P.partial && P.days ? cy / P.days * nDays(P.fullF > P.F ? P.fullF : P.F, P.fullT) : null;
+  return o;
+}
+function names() { return (HI.state.idx && HI.state.idx.names) || { dist: {}, sa: {}, ro: {} }; }
+function homeDists() { var N = names().dist, out = []; for (var k in N) if (N[k] && N[k][2] === HOME) out.push(k); return out; }
+function distSa(k) { var n = names().dist[k]; return n ? n[1] : null; }
+function distName(k) { var n = names().dist[k]; return n ? n[0] : k; }
+
+/* ---------------- charts ---------------- */
+function niceMax(x) { if (!(x > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(x))), r = x / p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p; }
+function tick(v) { var a = Math.abs(v); return a >= 1e7 ? fmt(v / 1e7, 1) + ' Cr' : a >= 1e5 ? fmt(v / 1e5, 1) + ' L' : a >= 1e3 ? fmt(v / 1e3, a >= 1e4 ? 0 : 1) + 'k' : fmt(v, a < 10 ? 1 : 0); }
+/* horizontal pairs: this period (navy) over last year (sand), target tick in red */
+function pairBars(items, m) {
+  if (!items.length) return '<p class="x-empty">No figures for this period.</p>';
+  var W = 470, rowH = 40, pl = 92, pr = 74, top = 8, Hh = top + items.length * rowH + 22;
+  var mx = niceMax(Math.max.apply(null, items.map(function (i) { return Math.max(i.cy || 0, i.ly || 0, i.t || 0); }).concat([0])));
+  var X = function (x) { return pl + (W - pl - pr) * Math.max(0, x) / mx; };
+  var s = '<svg class="x-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="This period against last year">';
+  for (var i = 0; i <= 4; i++) { var tv = mx * i / 4; s += '<line class="gl" x1="' + X(tv) + '" x2="' + X(tv) + '" y1="' + top + '" y2="' + (Hh - 18) + '"/><text x="' + X(tv) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + (isPct(m) ? fmt(tv, 0) + '%' : tick(tv)) + '</text>'; }
+  items.forEach(function (it, n) {
+    var y = top + n * rowH;
+    s += '<g data-tip="' + esc('<b>' + esc(it.label) + '</b><br>This period ' + fv(m, it.cy).replace(/<[^>]+>/g, '') + '<br>Last year ' + fv(m, it.ly).replace(/<[^>]+>/g, '') + (it.t != null ? '<br>Target ' + fv(m, it.t).replace(/<[^>]+>/g, '') : '') + '<br>Growth ' + gtxt(m, it.g)) + '"' + (it.go ? ' data-go="' + esc(it.go) + '" style="cursor:pointer"' : '') + '>';
+    s += '<rect x="0" y="' + y + '" width="' + W + '" height="' + rowH + '" fill="transparent"/>';
+    s += '<text class="lab" x="' + (pl - 8) + '" y="' + (y + 22) + '" text-anchor="end"' + (it.bold ? ' font-weight="700" style="fill:var(--brand)"' : '') + '>' + esc(it.label.slice(0, 13)) + '</text>';
+    s += '<rect x="' + pl + '" y="' + (y + 6) + '" width="' + Math.max(it.cy ? 2 : 0, X(it.cy || 0) - pl) + '" height="15" rx="4" fill="var(--cy)"/>';
+    s += '<rect x="' + pl + '" y="' + (y + 24) + '" width="' + Math.max(it.ly ? 2 : 0, X(it.ly || 0) - pl) + '" height="9" rx="3" fill="var(--lyc)"/>';
+    if (it.t != null) s += '<line x1="' + X(it.t) + '" x2="' + X(it.t) + '" y1="' + (y + 2) + '" y2="' + (y + 37) + '" stroke="var(--tg)" stroke-width="2.5"/>';
+    s += '<text class="val" x="' + (Math.max(X(it.cy || 0), X(it.ly || 0), it.t != null ? X(it.t) : 0) + 6) + '" y="' + (y + 18) + '">' + esc(fv(m, it.cy).replace(/<[^>]+>/g, '')) + '</text>';
+    s += '<text x="' + (Math.max(X(it.cy || 0), X(it.ly || 0), it.t != null ? X(it.t) : 0) + 6) + '" y="' + (y + 33) + '" style="font-weight:650;fill:' + (it.g == null ? 'var(--muted)' : it.g >= 0 ? 'var(--good)' : 'var(--bad)') + '">' + gtxt(m, it.g) + '</text></g>';
+  });
+  return s + '</svg>';
+}
+/* grouped columns, this year against last year (+ target line), one pair per category */
+function pairCols(cats, cy, ly, tg, m, o) {
+  o = o || {}; if (!cats.length) return '<p class="x-empty">No figures for this period.</p>';
+  var W = 760, Hh = o.h || 250, pl = 52, pr = 10, pt = 14, pb = 34;
+  var all = cy.concat(ly, tg || []).filter(function (x) { return x != null; }), mx = niceMax(Math.max.apply(null, all.concat([0])) * 1.05);
+  var bw = (W - pl - pr) / cats.length, Y = function (x) { return pt + (Hh - pt - pb) * (1 - Math.max(0, x) / mx); };
+  var s = '<svg class="x-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + esc(o.title || 'comparison') + '">';
+  for (var i = 0; i <= 4; i++) { var tv = mx * i / 4; s += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(tv) + '" y2="' + Y(tv) + '"/><text x="' + (pl - 6) + '" y="' + (Y(tv) + 4) + '" text-anchor="end">' + (isPct(m) ? fmt(tv, 0) + '%' : tick(tv)) + '</text>'; }
+  var step = Math.max(1, Math.ceil(cats.length / 16));
+  cats.forEach(function (c, n) {
+    var x = pl + n * bw, gw = Math.min(26, (bw - 6) / 2);
+    var tip = '<b>' + esc(c) + '</b><br>This year ' + fv(m, cy[n]).replace(/<[^>]+>/g, '') + '<br>Last year ' + fv(m, ly[n]).replace(/<[^>]+>/g, '') + (tg && tg[n] != null ? '<br>Target ' + fv(m, tg[n]).replace(/<[^>]+>/g, '') : '') + '<br>Growth ' + gtxt(m, growth(m, cy[n], ly[n]));
+    s += '<g data-tip="' + esc(tip) + '"><rect x="' + x + '" y="' + pt + '" width="' + bw + '" height="' + (Hh - pt - pb) + '" fill="transparent"/>';
+    var cx = x + bw / 2;
+    if (ly[n] != null) s += '<rect x="' + (cx - gw - 1) + '" y="' + Y(ly[n]) + '" width="' + gw + '" height="' + (Y(0) - Y(ly[n])) + '" rx="3" fill="var(--lyc)"/>';
+    if (cy[n] != null) s += '<rect x="' + (cx + 1) + '" y="' + Y(cy[n]) + '" width="' + gw + '" height="' + (Y(0) - Y(cy[n])) + '" rx="3" fill="var(--cy)"/>';
+    if (tg && tg[n] != null) s += '<line x1="' + (cx - gw - 3) + '" x2="' + (cx + gw + 3) + '" y1="' + Y(tg[n]) + '" y2="' + Y(tg[n]) + '" stroke="var(--tg)" stroke-width="2.5"/>';
+    if (n % step === 0 || n === cats.length - 1) s += '<text x="' + cx + '" y="' + (Hh - 14) + '" text-anchor="middle">' + esc(String(c)) + '</text>';
+    s += '</g>';
+  });
+  return s + '</svg>';
+}
+/* running total through the period against last year's same days and the pro-rata target */
+function runChart(m, P) {
+  if (isPct(m)) return dailyPct(m, P);
+  if (P.days > 70) return monthCols(m, P);
+  var cats = [], a = [], b = [], c = [], acc = 0, accL = 0, d = P.F, full = P.partial ? nDays(P.fullF, P.fullT) : P.days, tF = null;
+  if (m.kpi) { try { tF = HI.targets(m, 'ro', HOME, P.fullF, P.fullT).t; } catch (e) {} }
+  var i = 0;
+  while (d <= P.T) {
+    var x = v(m, HI.rawDay('ro', HOME, d)), y = v(m, HI.rawDay('ro', HOME, lyOf(d)));
+    acc += x || 0; accL += y || 0; i++;
+    cats.push(d); a.push({ x: d, y: acc }); b.push({ x: d, y: accL }); if (tF != null) c.push({ x: d, y: tF * nDays(P.fullF, d) / full });
+    d = add(d, 1);
+  }
+  var ser = [{ name: 'Last year, same days', color: 'var(--lyc)', pts: b, w: 2.4 }, { name: 'This period', color: 'var(--cy)', pts: a, w: 3 }];
+  if (c.length) ser.push({ name: 'Target (pro-rata)', color: 'var(--tg)', pts: c, w: 1.6 });
+  return A.lines(ser, { h: 240, title: 'Running total' });
+}
+function runChartPrev(m, P) {
+  var a = [], b = [], acc = 0, accL = 0, d = P.F, i = 0;
+  while (d <= P.T) { acc += v(m, HI.rawDay('ro', HOME, d)) || 0; var pd0 = add(P.lyF, i); if (pd0 <= P.lyFullT) accL += v(m, HI.rawDay('ro', HOME, pd0)) || 0; a.push({ x: d, y: acc }); b.push({ x: d, y: accL }); d = add(d, 1); i++; }
+  return A.lines([{ name: 'Last month, same days', color: 'var(--lyc)', pts: b, w: 2.4 }, { name: 'This month', color: 'var(--cy)', pts: a, w: 3 }], { h: 240 });
+}
+function dailyPct(m, P) {
+  var pts = [], ly = [], d = P.F; if (P.days > 70) return monthCols(m, P);
+  while (d <= P.T) { pts.push({ x: d, y: v(m, HI.rawDay('ro', HOME, d)) }); ly.push({ x: d, y: v(m, HI.rawDay('ro', HOME, lyOf(d))) }); d = add(d, 1); }
+  return A.lines([{ name: 'Last year', color: 'var(--lyc)', pts: ly, w: 2 }, { name: 'This period', color: 'var(--cy)', pts: pts, w: 3 }], { h: 230, zero: false, yf: function (x) { return fmt(x, 1) + '%'; } });
+}
+function monthCols(m, P) {
+  var cats = [], cy = [], ly = [], tg = [], mo = P.F.slice(0, 7);
+  while (mo <= P.T.slice(0, 7)) {
+    var a = mo + '-01', b = mEnd(a); if (a < P.F) a = P.F; if (b > P.T) b = P.T;
+    cats.push(MON[+mo.slice(5, 7) - 1]); cy.push(sum(m, 'ro', HOME, a, b)); ly.push(sum(m, 'ro', HOME, lyOf(mo + '-01'), lyOf(mEnd(mo + '-01'))));
+    var t = null; if (m.kpi) { try { t = HI.targets(m, 'ro', HOME, mo + '-01', mEnd(mo + '-01')).t; } catch (e) {} } tg.push(t);
+    var y = +mo.slice(0, 4), n = +mo.slice(5, 7) + 1; if (n > 12) { y++; n = 1; } mo = y + '-' + p2(n);
+  }
+  return pairCols(cats, cy, ly, tg.some(function (x) { return x != null; }) ? tg : null, m, { title: 'Month by month' }) + '<p class="x-note">Each month in full for last year; this year up to ' + esc(dl(P.T)) + '.</p>';
+}
+
+/* ---------------- building blocks ---------------- */
+function loading(P) {
+  var pr = HI.state.prog; return periodBar(P) + '<div class="panel"><div class="pb"><p class="x-empty">Reading the history' + (pr ? ' (' + pr.have + ' of ' + pr.of + ' months)' : '') + '…</p></div></div>';
+}
+function errNote() { var e = HI.state.err; return e && e !== 'none' ? '<p class="note bad">' + esc(e) + '</p>' : ''; }
+function ready(P) { return HI.need(P.mks, S.page); }
+function card(m, f, P, on, extra) {
+  var bar = '', s1 = '', s2 = '';
+  if (!isPct(m) && f.cy != null && (f.lyFull || f.tFull)) {
+    var ref = Math.max(f.lyFull || 0, f.tFull || 0, f.cy) || 1, w = Math.min(100, f.cy / ref * 100);
+    bar = '<div class="bar"><i style="width:' + w.toFixed(1) + '%"></i>' + (f.tFull ? '<b style="left:' + Math.min(100, f.tFull / ref * 100).toFixed(1) + '%" title="Target for the ' + esc(P.fullLab) + '"></b>' : '') + '</div>';
+  }
+  if (P.partial && f.lyFull != null) s1 = '<span>' + (P.cmpName === 'Last month' ? 'Last month in full' : 'LY ' + esc(P.fullLab)) + ' <b>' + fv(m, f.lyFull) + '</b></span>';
+  if (f.t != null) s2 = '<span>Target ' + fv(m, f.t) + ' · ' + achTxt(f.ach) + '</span>';
+  var need = f.perDay != null && f.need > 0 ? '<div class="s"><span>To match ' + (P.cmpName === 'Last month' ? 'last month' : 'LY ' + esc(P.fullLab)) + ': ' + fv(m, f.perDay, 0) + '/day for ' + P.left + ' days</span></div>' : '';
+  return '<div class="x-card' + (on ? ' on' : '') + '" data-xm="' + m.k + '"><div class="l">' + esc(sh(m)) + (unit(m) ? ' <span>' + esc(unit(m)) + '</span>' : '') + '</div>' +
+    '<div class="v">' + fv(m, f.cy) + '</div><div class="c">' + (f.ly == null || (!f.ly && !f.lyFull) ? '<span class="x-chip nt">new</span> ' + (P.lyT < (HI.START || '2025-04-01') ? 'the history starts on 1 Apr 2025' : 'nothing ' + P.vs) : chip(m, f.g) + ' vs ' + fv(m, f.ly) + ' ' + P.vs) + '</div>' + bar +
+    '<div class="s">' + s1 + s2 + '</div>' + need + (extra || '') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var c = e.target.closest('.x-card[data-xm]'); if (c && c.closest('[data-xmgrp]')) { var g = c.closest('[data-xmgrp]').dataset.xmgrp; S.ui[g] = c.dataset.xm; A.render(); return; }
+  var b = e.target.closest('.x-mchips button[data-xm]'); if (b) { S.ui[b.parentNode.dataset.xmgrp] = b.dataset.xm; A.render(); return; }
+  var st = e.target.closest('.x-subtabs button[data-page]'); if (st) { e.preventDefault(); e.stopPropagation(); A.go(st.dataset.page); return; }
+  var dd = e.target.closest('[data-xdist]'); if (dd) { e.preventDefault(); e.stopPropagation(); S.ui.xdC = dd.dataset.xdist; A.go('xDist'); return; }
+}, true);
+document.addEventListener('change', function (e) { var t = e.target; if (t && t.id === 'xdPick' && t.value) { S.ui.xdC = t.value; A.render(); } }, true);
+
+/* the standard columns of every period table */
+function stdCols(m, P, nameCol, opt) {
+  opt = opt || {};
+  var cols = [nameCol,
+    { k: 'cy', l: 'Actual', n: m.dec, num: true, get: function (r) { return r.f.cy; }, fmt: function (r, x) { return fv(m, x); } },
+    { k: 'ly', l: P.partial ? 'Same days' : 'Same period', n: m.dec, num: true, get: function (r) { return r.f.ly; }, fmt: function (r, x) { return fv(m, x); } },
+    { k: 'g', l: isPct(m) ? 'Change' : 'Growth', n: 1, num: true, get: function (r) { return r.f.g; }, fmt: function (r, x) { return x == null ? '<span class="muted">—</span>' : gtxt(m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : x < 0 ? 'x-dn' : ''; } }];
+  if (P.partial) cols.push({ k: 'lyFull', l: cap(P.fullLab), n: m.dec, num: true, get: function (r) { return r.f.lyFull; }, fmt: function (r, x) { return fv(m, x); } });
+  if (P.partial && !isPct(m)) cols.push({ k: 'need', l: 'Still to match', n: m.dec, num: true, tip: P.cmpName + "'s " + P.fullLab + ' minus this period so far', get: function (r) { return r.f.need; }, fmt: function (r, x) { return x == null ? '<span class="muted">—</span>' : x <= 0 ? '<span class="x-chip up">matched</span>' : fv(m, x); } });
+  if (m.kpi && opt.targets !== false) {
+    cols.push({ k: 't', l: P.partial ? 'Pro-rata' : 'Target', n: m.dec, num: true, get: function (r) { return r.f.t; }, fmt: function (r, x) { return fv(m, x); } });
+    cols.push({ k: 'ach', l: 'Ach.', n: 0, num: true, get: function (r) { return r.f.ach; }, fmt: function (r, x) { return achTxt(x); } });
+    if (P.partial) cols.push({ k: 'tFull', l: 'Month target', n: m.dec, num: true, get: function (r) { return r.f.tFull; }, fmt: function (r, x) { return fv(m, x); } });
+  }
+  var groups = [['', 1], ['This period', 1], [P.cmpName || 'Last year', P.partial ? (isPct(m) ? 3 : 4) : 2]];
+  if (m.kpi && opt.targets !== false) groups.push(['Target', P.partial ? 3 : 2]);
+  return { cols: cols, groups: groups };
+}
+function hasT(m, P) { if (!m.kpi) return false; var f = figs(m, 'ro', HOME, P); return f.t != null || f.tFull != null; }
+function saTable(m, P, id) {
+  var rows = SAS.map(function (sa) { return { name: cap(sa), sa: sa, f: figs(m, 'sa', HOME + '|' + sa, P) }; });
+  var ro = { name: 'Lucknow RO', ro: 1, f: figs(m, 'ro', HOME, P) };
+  var c = stdCols(m, P, { k: 'name', l: 'Sales area' }, { targets: hasT(m, P) });
+  return A.tableBlock(id, { search: false, title: sh(m) + ' by sales area — ' + P.label, file: 'LLRO_' + m.k + '_SA_' + P.F + '_' + P.T, cols: c.cols, groups: c.groups, rows: rows, sort: { k: 'cy', dir: 'desc' }, foot: c.cols.map(function (col, i) { return i === 0 ? '<b>Lucknow RO</b>' : col.fmt(ro, col.get(ro)); }) });
+}
+function saChart(m, P) {
+  var items = SAS.map(function (sa) { var f = figs(m, 'sa', HOME + '|' + sa, P); return { label: cap(sa), cy: f.cy, ly: f.ly, t: f.t, g: f.g }; });
+  items.sort(function (a, b) { return (b.cy || 0) - (a.cy || 0); });
+  return pairBars(items, m);
+}
+function distRows(m, P, saF) {
+  var saFig = {}; SAS.forEach(function (sa) { saFig[sa] = sum(m, 'sa', HOME + '|' + sa, P.lyF, P.lyT); });
+  return homeDists().filter(function (k) { return !saF || distSa(k) === saF; }).map(function (k) {
+    var sa = distSa(k), lyv = sum(m, 'dist', k, P.lyF, P.lyT), share = sa && saFig[sa] && lyv != null && !isPct(m) ? { sa: sa, share: lyv / saFig[sa] } : { sa: sa, share: null };
+    return { code: k, name: distName(k), sa: sa, f: figs(m, 'dist', k, P, share) };
+  }).filter(function (r) { return r.f.cy != null || r.f.ly != null; });
+}
+function distTable(m, P, id) {
+  var saF = S.ui[id + 'Sa'] || '';
+  var rows = distRows(m, P, saF);
+  var c = stdCols(m, P, { k: 'name', l: 'Distributor', opt: 1, fmt: function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(tc(r.name)) + '</a> <span class="muted small">' + esc(r.code) + '</span>'; } }, { targets: hasT(m, P) });
+  c.cols.splice(1, 0, { k: 'sa', l: 'Sales area', get: function (r) { return cap(r.sa || ''); } }); c.groups[0][1] = 2;
+  var bar = H.seg(id + 'Sa', [['', 'All sales areas']].concat(SAS.map(function (s) { return [s, cap(s)]; })), saF);
+  var up = rows.filter(function (r) { return r.f.g != null && r.f.g > 0; }).length, dn = rows.filter(function (r) { return r.f.g != null && r.f.g < 0; }).length;
+  return '<div class="toolbar">' + bar + '</div>' + A.tableBlock(id, { title: sh(m) + ' by distributor — ' + P.label, file: 'LLRO_' + m.k + '_distributors_' + P.F + '_' + P.T, cols: c.cols, groups: c.groups, rows: rows, sort: { k: 'cy', dir: 'desc' }, stick: true }) +
+    '<p class="x-note">' + rows.length + ' distributors · ' + up + ' above ' + P.vs + ' · ' + dn + ' below. Distributor targets are the sales area target shared by each distributor’s share of the sales area last year.</p>';
+}
+function subBar(gid) {
+  var g = GI[gid]; if (!g || g.sub.length < 2) return '';
+  return '<nav class="x-subtabs" aria-label="' + esc(g.label) + '">' + g.sub.filter(function (s) { return PAGES[s[0]] && (!s[2] || ownerish()); }).map(function (s) { return '<button type="button" data-page="' + s[0] + '" aria-current="' + (S.page === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</nav>';
+}
+function ownerish() { return S.mode === 'owner' || S.mode === 'setup'; }
+
+/* one metric, every view: cards for the group, sales areas (chart + table), running total, distributors */
+function board(cfg) {
+  var P = period(); if (cfg.prevMonth) P = prevMonthMode(P); if (!ready(P)) return loading(P);
+  var keys = cfg.metrics.filter(function (k) { return M(k); }), cur = S.ui[cfg.id + 'M']; if (keys.indexOf(cur) < 0) cur = cfg.def || keys[0];
+  var m = M(cur), live = function (k) { var f = figs(M(k), 'ro', HOME, P); return f.cy || f.ly || f.lyFull; }, cards = (cfg.cards || keys).filter(function (k) { return M(k) && (k === cur || live(k)); });
+  keys = keys.filter(function (k) { return k === cur || live(k); });
+  var h = periodBar(P) + errNote() + (cfg.top ? cfg.top(P) : '');
+  h += '<div class="x-cards" data-xmgrp="' + cfg.id + 'M">' + cards.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, k === cur); }).join('') + '</div>';
+  if (keys.length > cards.length) h += '<div class="x-mchips" data-xmgrp="' + cfg.id + 'M">' + keys.map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>';
+  h += '<div class="x-g2">' + H.panel(esc(sh(m)) + ' — sales areas', saChart(m, P), esc(unit(m) || 'nos') + ' · bar = this period, thin bar = last year, red mark = target') +
+    H.panel(esc(sh(m)) + (isPct(m) ? ' — day by day' : P.days > 70 ? ' — month by month' : ' — running total'), P.cmpName === 'Last month' && P.days <= 70 ? runChartPrev(m, P) : runChart(m, P), esc(P.label)) + '</div>';
+  h += H.panel(esc(sh(m)) + ' — sales areas and Lucknow RO', saTable(m, P, cfg.id + 'SaT'), null, null, true);
+  if (cfg.extra) h += cfg.extra(m, P);
+  if (cfg.dists !== false) h += H.panel(esc(sh(m)) + ' — distributors', distTable(m, P, cfg.id + 'Dt'), 'Click a name for the distributor’s scorecard', null, true);
+  h += '<p class="x-note">' + esc(m.l) + (unit(m) ? ' (' + unit(m) + ')' : '') + '. ' + (P.cmpName === 'Last month' ? 'Compared with the same days of last month, as there is nothing last year' : 'Last year = the same dates a year earlier') + (P.partial ? '; “' + cap(P.fullLab) + '” = ' + P.vs + '’s ' + P.fullLab + ' in full' : '') + '. ' + srcNote(m) + '</p>';
+  return h;
+}
+function srcNote(m) { return ({ sf: 'Source: Spotfire item-wise sales (SAP billing).', vd: 'Source: HP Gas web Vitran dashboard.', nc: 'Source: HP Gas web NC release.', mi: 'Source: MI report (CDCMS).', dp: 'Source: CDCMS payments.', dbc: 'Source: DBC release.' })[m.src] || ''; }
+
+/* ================= pages ================= */
+var SALES = ['tot', 'dom', 'nd', 'blk', 'k14', 'k19', 'k5nd', 'k5dom', 'k10', 'k47', 'k425', 'k2', 'flame'];
+PAGES.sales = function () {
+  return subBar('sales') + board({ id: 'xs', metrics: SALES, cards: ['tot', 'dom', 'nd', 'blk'], def: 'dom', extra: function (m, P) { return productTable(P); } });
+};
+function productTable(P) {
+  var rows = SALES.map(function (k) { return { name: sh(M(k)), m: M(k), f: figs(M(k), 'ro', HOME, P), k: k }; }).filter(function (r) { return r.f.cy != null || r.f.ly != null; });
+  var cols = [{ k: 'name', l: 'Product', fmt: function (r) { return '<a href="#" data-xm="' + r.k + '" class="x-mlink">' + esc(r.name) + '</a>'; } },
+    { k: 'cy', l: 'Actual MT', num: true, n: 1, get: function (r) { return r.f.cy; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'ly', l: P.partial ? 'Same days LY' : 'Last year', num: true, n: 1, get: function (r) { return r.f.ly; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r.f.g; }, fmt: function (r, x) { return gtxt(r.m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } }];
+  if (P.partial) cols.push({ k: 'lyFull', l: 'LY ' + P.fullLab, num: true, n: 1, get: function (r) { return r.f.lyFull; }, fmt: function (r, x) { return fv(r.m, x); } });
+  cols.push({ k: 't', l: 'Target', num: true, n: 1, get: function (r) { return r.f.t; }, fmt: function (r, x) { return fv(r.m, x); } }, { k: 'ach', l: 'Ach.', num: true, n: 0, get: function (r) { return r.f.ach; }, fmt: function (r, x) { return achTxt(x); } });
+  return H.panel('All products — Lucknow RO', A.tableBlock('xsProd', { search: false, title: 'Products ' + P.label, file: 'LLRO_products_' + P.F + '_' + P.T, cols: cols, rows: rows }), 'MT · click a product to see it above', null, true);
+}
+document.addEventListener('click', function (e) { var a = e.target.closest('a.x-mlink[data-xm]'); if (a) { e.preventDefault(); S.ui.xsM = a.dataset.xm; A.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, true);
+
+PAGES.xNavya = function () {
+  return subBar('xNavya') + board({ id: 'xn', prevMonth: true, metrics: ['n10', 'n10n', 'n10d', 'nvNd', 'nvDom', 'k10'], cards: ['n10', 'n10n', 'n10d', 'nvNd', 'nvDom'], def: 'n10' });
+};
+PAGES.xEkyc = function () { return subBar('xEkyc') + board({ id: 'xe', metrics: ['ekyc'], def: 'ekyc', extra: function (m, P) { return cmpMini(['ekyc'], P); } }); };
+PAGES.xMi = function () { return subBar('xMi') + board({ id: 'xmi', metrics: ['mi', 'hose', 'insp'], def: 'mi', extra: function (m, P) { return cmpMini(['mi'], P); } }); };
+
+/* ---------------- Zone & All-India ---------------- */
+var CMP = ['ref', 'ekyc', 'mi', 'n10', 'nc', 'dacPct', 'dbc', 'dpShare', 'hose'];
+function roFigs(m, P) {
+  var keys = HI.keysOf('ro', P.lyF < P.F ? P.lyF : P.F, P.T);
+  var rows = keys.map(function (k) { var cy = sum(m, 'ro', k, P.F, P.T), ly = sum(m, 'ro', k, P.lyF, P.lyT); return { ro: k, zone: zoneOf(k), cy: cy, ly: ly, g: growth(m, cy, ly), lyFull: P.partial ? sum(m, 'ro', k, P.lyFullF, P.lyFullT) : ly }; }).filter(function (r) { return r.cy != null; });
+  var rank = function (list, key) { var s = list.filter(function (r) { return r[key] != null; }).slice().sort(function (a, b) { return b[key] - a[key]; }); s.forEach(function (r, i) { r['r' + key + (list === rows ? 'A' : 'Z')] = i + 1; }); };
+  rank(rows, 'g'); rank(rows, 'cy');
+  var z = rows.filter(function (r) { return r.zone === MYZONE; }); rank(z, 'g'); rank(z, 'cy');
+  return rows;
+}
+function cmpMini(ks, P) {
+  var h = '';
+  ks.forEach(function (k) {
+    var m = M(k), rows = roFigs(m, P), me = rows.filter(function (r) { return r.ro === HOME; })[0]; if (!me) return;
+    var z = rows.filter(function (r) { return r.zone === MYZONE; });
+    var items = z.slice().sort(function (a, b) { return (b.cy || 0) - (a.cy || 0); }).map(function (r) { return { label: cap(r.ro), cy: r.cy, ly: r.ly, g: r.g, bold: r.ro === HOME }; });
+    h += H.panel(esc(sh(m)) + ' — Lucknow among NCZ regional offices', '<div class="x-g2"><div>' + pairBars(items, m) + '</div><div><div class="x-cards" style="grid-template-columns:1fr 1fr">' +
+      '<div class="x-card"><div class="l">Rank in NCZ by growth</div><div class="x-rank">' + (me.rgZ || '—') + ' <small>of ' + z.length + '</small></div><div class="c">' + chip(m, me.g) + '</div></div>' +
+      '<div class="x-card"><div class="l">Rank in India by growth</div><div class="x-rank">' + (me.rgA || '—') + ' <small>of ' + rows.length + '</small></div><div class="c">Volume rank ' + (me.rcyA || '—') + ' of ' + rows.length + '</div></div></div>' +
+      '<button class="btn sm" type="button" data-go="cmp" onclick="App.S.ui.xcM=\'' + k + '\'">All ROs and zones →</button></div></div>');
+  });
+  return h;
+}
+PAGES.cmp = function () {
+  var P = period(); if (!ready(P)) return subBar('cmp') + loading(P);
+  var cur = S.ui.xcM; if (CMP.indexOf(cur) < 0) cur = 'ekyc'; var m = M(cur);
+  var rows = roFigs(m, P), me = rows.filter(function (r) { return r.ro === HOME; })[0] || {}, z = rows.filter(function (r) { return r.zone === MYZONE; });
+  var h = subBar('cmp') + periodBar(P) + errNote();
+  h += '<div class="x-mchips" data-xmgrp="xcM">' + CMP.map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>';
+  // Lucknow at a glance
+  var zt = { cy: 0, ly: 0 }, nt = { cy: 0, ly: 0 };
+  var zs = HI.keysOf('zone', P.F, P.T), zrows = zs.map(function (k) { var cy = sum(m, 'zone', k, P.F, P.T), ly = sum(m, 'zone', k, P.lyF, P.lyT); return { zone: k, cy: cy, ly: ly, g: growth(m, cy, ly), lyFull: P.partial ? sum(m, 'zone', k, P.lyFullF, P.lyFullT) : ly }; }).filter(function (r) { return r.cy != null; });
+  var nk = HI.keysOf('nat', P.F, P.T)[0], nat = nk ? { cy: sum(m, 'nat', nk, P.F, P.T), ly: sum(m, 'nat', nk, P.lyF, P.lyT) } : null; if (nat) nat.g = growth(m, nat.cy, nat.ly);
+  var zme = zrows.filter(function (r) { return r.zone === MYZONE; })[0];
+  h += '<div class="x-cards">' +
+    '<div class="x-card"><div class="l">Lucknow RO <span>' + esc(unit(m)) + '</span></div><div class="v">' + fv(m, me.cy) + '</div><div class="c">' + chip(m, me.g) + ' vs ' + fv(m, me.ly) + ' last year</div></div>' +
+    '<div class="x-card"><div class="l">Rank in NCZ by growth</div><div class="x-rank">' + (me.rgZ || '—') + ' <small>of ' + z.length + ' ROs</small></div><div class="c">Volume rank ' + (me.rcyZ || '—') + ' of ' + z.length + '</div></div>' +
+    '<div class="x-card"><div class="l">Rank in India by growth</div><div class="x-rank">' + (me.rgA || '—') + ' <small>of ' + rows.length + ' ROs</small></div><div class="c">Volume rank ' + (me.rcyA || '—') + ' of ' + rows.length + '</div></div>' +
+    (zme ? '<div class="x-card"><div class="l">North Central Zone</div><div class="v">' + fv(m, zme.cy) + '</div><div class="c">' + chip(m, zme.g) + ' growth</div></div>' : '') +
+    (nat ? '<div class="x-card"><div class="l">All India</div><div class="v">' + fv(m, nat.cy) + '</div><div class="c">' + chip(m, nat.g) + ' growth</div></div>' : '') + '</div>';
+  var zi = z.slice().sort(function (a, b) { return (b.cy || 0) - (a.cy || 0); }).map(function (r) { return { label: cap(r.ro), cy: r.cy, ly: r.ly, g: r.g, bold: r.ro === HOME }; });
+  var gi = rows.filter(function (r) { return r.g != null; }).sort(function (a, b) { return b.g - a.g; });
+  h += '<div class="x-g2">' + H.panel('NCZ regional offices — ' + esc(sh(m)), pairBars(zi, m), 'This period against last year') +
+    H.panel('Growth — all ' + rows.length + ' ROs', growthStrip(gi, m), 'Lucknow in red, NCZ ROs in saffron') + '</div>';
+  var cols = [{ k: 'ro', l: 'Regional office', get: function (r) { return cap(r.ro); } }, { k: 'zone', l: 'Zone', get: function (r) { return r.zone || ''; } },
+    { k: 'cy', l: 'Actual', num: true, n: m.dec, get: function (r) { return r.cy; }, fmt: function (r, x) { return fv(m, x); } },
+    { k: 'ly', l: P.partial ? 'LY same days' : 'Last year', num: true, n: m.dec, get: function (r) { return r.ly; }, fmt: function (r, x) { return fv(m, x); } },
+    { k: 'g', l: isPct(m) ? 'Change' : 'Growth', num: true, n: 1, get: function (r) { return r.g; }, fmt: function (r, x) { return gtxt(m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } }];
+  if (P.partial) cols.push({ k: 'lyFull', l: 'LY ' + P.fullLab, num: true, n: m.dec, get: function (r) { return r.lyFull; }, fmt: function (r, x) { return fv(m, x); } });
+  cols.push({ k: 'rgA', l: 'Growth rank (India)', num: true, n: 0, get: function (r) { return r.rgA; } }, { k: 'rcyA', l: 'Volume rank (India)', num: true, n: 0, get: function (r) { return r.rcyA; } });
+  h += H.panel('NCZ regional offices', A.tableBlock('xcZ', { search: false, title: sh(m) + ' NCZ ROs ' + P.label, file: 'NCZ_' + m.k + '_' + P.F + '_' + P.T, cols: cols.concat([{ k: 'rgZ', l: 'Growth rank (NCZ)', num: true, n: 0, get: function (r) { return r.rgZ; } }]), rows: z, sort: { k: 'g', dir: 'desc' }, rowCls: function (r) { return r.ro === HOME ? 'x-home' : ''; } }), null, null, true);
+  var zc = [{ k: 'zone', l: 'Zone', get: function (r) { return (ZONE_NAME[r.zone] || r.zone) + ' (' + r.zone + ')'; } }].concat(cols.slice(2, P.partial ? 6 : 5));
+  h += H.panel('Zones', A.tableBlock('xcZn', { search: false, title: sh(m) + ' zones ' + P.label, file: 'Zones_' + m.k, cols: zc, rows: zrows, sort: { k: 'g', dir: 'desc' }, rowCls: function (r) { return r.zone === MYZONE ? 'x-home' : ''; }, foot: nat ? ['<b>All India</b>', fv(m, nat.cy), fv(m, nat.ly), gtxt(m, nat.g)].concat(P.partial ? [''] : []) : null }), null, null, true);
+  h += H.panel('All India — every regional office', A.tableBlock('xcAll', { title: sh(m) + ' all ROs ' + P.label, file: 'AllIndia_' + m.k + '_' + P.F + '_' + P.T, cols: cols, rows: rows, sort: { k: 'g', dir: 'desc' }, rowCls: function (r) { return r.ro === HOME ? 'x-home' : r.zone === MYZONE ? 'x-zone' : ''; } }), null, null, true);
+  h += H.panel('Lucknow’s position on every parameter', positionTable(P), 'Growth against last year’s same days and the rank it gives Lucknow', null, true);
+  h += '<p class="x-note">Ranks by growth are fairer between big and small ROs than ranks by volume. ' + srcNote(m) + ' Sales market share against IOCL and BPCL is under “Market share (LPG Tracker)”.</p>';
+  return h;
+};
+function growthStrip(list, m) {
+  if (!list.length) return '<p class="x-empty">No figures.</p>';
+  var W = 760, Hh = 240, pl = 40, pr = 10, pt = 14, pb = 26, vals = list.map(function (r) { return r.g; }), mx = Math.max.apply(null, vals.concat([0])), mn = Math.min.apply(null, vals.concat([0])); var sp = (mx - mn) || 1; mx += sp * 0.08; mn -= sp * 0.08;
+  var bw = (W - pl - pr) / list.length, Y = function (x) { return pt + (Hh - pt - pb) * (mx - x) / (mx - mn); };
+  var s = '<svg class="x-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Growth of every RO">';
+  [mn, 0, mx].forEach(function (tv) { s += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(tv) + '" y2="' + Y(tv) + '"/><text x="' + (pl - 4) + '" y="' + (Y(tv) + 4) + '" text-anchor="end">' + fmt(tv, 0) + (isPct(m) ? '' : '%') + '</text>'; });
+  list.forEach(function (r, i) { var y0 = Y(0), y1 = Y(r.g), col = r.ro === HOME ? 'var(--tg)' : r.zone === MYZONE ? 'var(--saffron)' : 'var(--lyc)'; s += '<rect x="' + (pl + i * bw + 1) + '" y="' + Math.min(y0, y1) + '" width="' + Math.max(1, bw - 2) + '" height="' + Math.max(1, Math.abs(y1 - y0)) + '" fill="' + col + '" data-tip="' + esc('<b>' + cap(r.ro) + '</b> (' + (r.zone || '') + ')<br>' + gtxt(m, r.g) + ' · rank ' + (i + 1)) + '"/>'; if (r.ro === HOME) s += '<text x="' + (pl + i * bw + bw / 2) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="lab">Lucknow #' + (i + 1) + '</text>'; });
+  return s + '</svg>';
+}
+function positionTable(P) {
+  var rows = CMP.map(function (k) { var m = M(k), rs = roFigs(m, P), me = rs.filter(function (r) { return r.ro === HOME; })[0] || {}, z = rs.filter(function (r) { return r.zone === MYZONE; }); return { k: k, m: m, name: sh(m), cy: me.cy, ly: me.ly, g: me.g, rgZ: me.rgZ, nZ: z.length, rgA: me.rgA, nA: rs.length, rcZ: me.rcyZ, rcA: me.rcyA }; });
+  return A.tableBlock('xcPos', { search: false, title: 'Lucknow position ' + P.label, file: 'Lucknow_position_' + P.F + '_' + P.T, cols: [
+    { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-xcm="' + r.k + '">' + esc(r.name) + '</a>'; } },
+    { k: 'cy', l: 'Lucknow', num: true, n: 0, get: function (r) { return r.cy; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'ly', l: 'Last year', num: true, n: 0, get: function (r) { return r.ly; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r.g; }, fmt: function (r, x) { return gtxt(r.m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } },
+    { k: 'rgZ', l: 'Rank in NCZ', num: true, n: 0, get: function (r) { return r.rgZ; }, fmt: function (r, x) { return x == null ? '—' : x + ' of ' + r.nZ; } },
+    { k: 'rgA', l: 'Rank in India', num: true, n: 0, get: function (r) { return r.rgA; }, fmt: function (r, x) { return x == null ? '—' : x + ' of ' + r.nA; } },
+    { k: 'rcZ', l: 'Volume rank NCZ', num: true, n: 0, get: function (r) { return r.rcZ; }, fmt: function (r, x) { return x == null ? '—' : x + ' of ' + r.nZ; } },
+    { k: 'rcA', l: 'Volume rank India', num: true, n: 0, get: function (r) { return r.rcA; }, fmt: function (r, x) { return x == null ? '—' : x + ' of ' + r.nA; } }], rows: rows.filter(function (r) { return r.cy || r.ly; }) });
+}
+document.addEventListener('click', function (e) { var a = e.target.closest('a[data-xcm]'); if (a) { e.preventDefault(); S.ui.xcM = a.dataset.xcm; A.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, true);
+
+/* ---------------- Distributors ---------------- */
+var DM = ['tot', 'dom', 'nd', 'k14', 'k19', 'k5nd', 'nvNd', 'ref', 'ekyc', 'mi', 'hose', 'n10', 'nc', 'dacPct'];
+PAGES.xDist = function () {
+  var P = period(); if (!ready(P)) return subBar('xDist') + loading(P);
+  var ds = homeDists().sort(function (a, b) { return (distSa(a) || '').localeCompare(distSa(b) || '') || distName(a).localeCompare(distName(b)); });
+  var cur = S.ui.xdC; if (ds.indexOf(cur) < 0) cur = '';
+  var h = subBar('xDist') + periodBar(P) + errNote();
+  var opts = '<option value="">Choose a distributor…</option>' + SAS.map(function (sa) { return '<optgroup label="' + esc(cap(sa)) + '">' + ds.filter(function (k) { return distSa(k) === sa; }).map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(tc(distName(k))) + ' · ' + esc(k) + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  h += '<div class="x-pick"><select id="xdPick" aria-label="Distributor">' + opts + '</select>' + (cur ? '<button class="btn sm" type="button" data-dist="' + esc(cur) + '">Open full profile</button>' : '') + '</div>';
+  if (cur) {
+    var sa = distSa(cur), list = DM.map(function (k) { var m = M(k); if (!m) return null; var f = figs(m, 'dist', cur, P), fs = figs(m, 'sa', HOME + '|' + sa, P); return { k: k, m: m, name: sh(m), f: f, saG: fs.g }; }).filter(function (r) { return r && (r.f.cy != null || r.f.ly != null); });
+    h += '<div class="x-cards">' + list.slice(0, 4).map(function (r) { return card(r.m, r.f, P, false); }).join('') + '</div>';
+    var cols = [{ k: 'name', l: 'Parameter' }, { k: 'cy', l: 'Actual', num: true, n: 1, get: function (r) { return r.f.cy; }, fmt: function (r, x) { return fv(r.m, x) + (unit(r.m) ? ' <span class="muted small">' + unit(r.m) + '</span>' : ''); } },
+      { k: 'ly', l: P.partial ? 'LY same days' : 'Last year', num: true, n: 1, get: function (r) { return r.f.ly; }, fmt: function (r, x) { return fv(r.m, x); } },
+      { k: 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r.f.g; }, fmt: function (r, x) { return gtxt(r.m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } }];
+    if (P.partial) cols.push({ k: 'lyFull', l: 'LY ' + P.fullLab, num: true, n: 1, get: function (r) { return r.f.lyFull; }, fmt: function (r, x) { return fv(r.m, x); } }, { k: 'need', l: 'Still to match', num: true, n: 1, get: function (r) { return r.f.need; }, fmt: function (r, x) { return x == null ? '—' : x <= 0 ? '<span class="x-chip up">matched</span>' : fv(r.m, x); } });
+    cols.push({ k: 'saG', l: cap(sa) + ' SA growth', num: true, n: 1, get: function (r) { return r.saG; }, fmt: function (r, x) { return gtxt(r.m, x); } });
+    h += H.panel(esc(tc(distName(cur))) + ' · ' + esc(cur) + ' · ' + esc(cap(sa)) + ' sales area', A.tableBlock('xdOne', { search: false, title: distName(cur) + ' ' + P.label, file: 'Distributor_' + cur + '_' + P.F + '_' + P.T, cols: cols, rows: list }), P.label, null, true);
+    var mk = S.ui.xdM && M(S.ui.xdM) ? S.ui.xdM : 'tot', m = M(mk);
+    h += H.panel(esc(sh(m)) + ' — ' + esc(tc(distName(cur))), '<div class="x-mchips" data-xmgrp="xdM">' + ['tot', 'dom', 'nd', 'ref', 'ekyc', 'mi', 'n10'].map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === mk) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>' + distMonths(m, cur, P), 'Month by month, this FY against last FY');
+  }
+  // every distributor, key parameters side by side
+  var keyM = ['tot', 'ekyc', 'mi', 'n10'];
+  var saF = S.ui.xdlSa || '';
+  var rows = ds.filter(function (k) { return !saF || distSa(k) === saF; }).map(function (k) { var o = { code: k, name: distName(k), sa: distSa(k) }; keyM.forEach(function (q) { var f = figs(M(q), 'dist', k, P); o[q] = f.cy; o[q + 'g'] = f.g; o[q + 'l'] = f.lyFull; }); return o; });
+  var cols2 = [{ k: 'name', l: 'Distributor', fmt: function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(tc(r.name)) + '</a> <span class="muted small">' + esc(r.code) + '</span>'; } }, { k: 'sa', l: 'Sales area', get: function (r) { return cap(r.sa); } }];
+  var groups = [['', 2]];
+  keyM.forEach(function (q) { var m = M(q); groups.push([sh(m) + (unit(m) ? ' (' + unit(m) + ')' : ''), P.partial ? 3 : 2]); cols2.push({ k: q, l: 'Actual', num: true, n: m.dec, get: function (r) { return r[q]; }, fmt: function (r, x) { return fv(m, x); } }, { k: q + 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r[q + 'g']; }, fmt: function (r, x) { return gtxt(m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } }); if (P.partial) cols2.push({ k: q + 'l', l: 'LY ' + P.fullLab, num: true, n: m.dec, get: function (r) { return r[q + 'l']; }, fmt: function (r, x) { return fv(m, x); } }); });
+  h += H.panel('All distributors — key parameters', '<div class="toolbar">' + H.seg('xdlSa', [['', 'All sales areas']].concat(SAS.map(function (s) { return [s, cap(s)]; })), saF) + '</div>' + A.tableBlock('xdAll', { title: 'Distributors ' + P.label, file: 'LLRO_distributors_' + P.F + '_' + P.T, cols: cols2, groups: groups, rows: rows, sort: { k: 'tot', dir: 'desc' }, stick: true }), P.label, null, true);
+  return h;
+};
+function distMonths(m, code, P) {
+  var fy0 = fyS(P.T), cats = [], cy = [], ly = [], mo = fy0.slice(0, 7);
+  for (var i = 0; i < 12; i++) { var a = mo + '-01'; if (a > P.E) break; var b = mEnd(a); if (b > P.E) b = P.E; cats.push(MON[+mo.slice(5, 7) - 1]); cy.push(sum(m, 'dist', code, a, b)); ly.push(sum(m, 'dist', code, lyOf(a), lyOf(mEnd(a)))); var y = +mo.slice(0, 4), n = +mo.slice(5, 7) + 1; if (n > 12) { y++; n = 1; } mo = y + '-' + p2(n); }
+  if (!HI.need(HI.monthsOf(fy0, P.E).concat(HI.monthsOf(lyOf(fy0), lyOf(fyE(fy0)))), S.page)) return '<p class="x-empty">Reading the history…</p>';
+  return pairCols(cats, cy, ly, null, m, { title: 'Month by month' });
+}
+
+/* ---------------- Overview ---------------- */
+var OV = [['Sales (MT)', ['tot', 'dom', 'nd', 'blk', 'k19', 'k5nd']], ['HP Navya', ['n10', 'n10n', 'nvNd']], ['Customers & safety', ['ekyc', 'mi', 'hose']], ['Deliveries', ['ref', 'dacPct']], ['New connections & DBC', ['nc', 'dbc']]];
+PAGES.overview = function () {
+  var P = period(); if (!ready(P)) return subBar('overview') + loading(P);
+  var h = subBar('overview') + periodBar(P) + errNote();
+  var top = ['tot', 'dom', 'nd', 'n10', 'ekyc', 'mi'];
+  h += '<div class="x-cards">' + top.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="' + goOf(k) + '" data-xmk='); }).join('') + arbCard() + '</div>';
+  // scorecard: every parameter, one line each
+  var rows = []; OV.forEach(function (g) { g[1].forEach(function (k) { var m = M(k); if (m) rows.push({ grp: g[0], k: k, m: m, name: sh(m), f: figs(m, 'ro', HOME, P) }); }); });
+  var cols = [{ k: 'grp', l: 'Area', get: function (r) { return r.grp; } }, { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-go="' + goOf(r.k) + '">' + esc(r.name) + '</a>' + (unit(r.m) ? ' <span class="muted small">' + esc(unit(r.m)) + '</span>' : ''); } },
+    { k: 'cy', l: 'Actual', num: true, n: 1, get: function (r) { return r.f.cy; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'ly', l: P.partial ? 'Same days' : 'Same period', num: true, n: 1, get: function (r) { return r.f.ly; }, fmt: function (r, x) { return fv(r.m, x); } },
+    { k: 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r.f.g; }, fmt: function (r, x) { return gtxt(r.m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } }];
+  var groups = [['', 2], ['This period', 1], ['Last year', P.partial ? 4 : 2]];
+  if (P.partial) cols.push({ k: 'lyFull', l: cap(P.fullLab), num: true, n: 1, get: function (r) { return r.f.lyFull; }, fmt: function (r, x) { return fv(r.m, x); } }, { k: 'need', l: 'Still to match', num: true, n: 1, get: function (r) { return r.f.need; }, fmt: function (r, x) { return x == null ? '—' : x <= 0 ? '<span class="x-chip up">matched</span>' : fv(r.m, x); } });
+  cols.push({ k: 't', l: P.partial ? 'Pro-rata' : 'Target', num: true, n: 1, get: function (r) { return r.f.t; }, fmt: function (r, x) { return fv(r.m, x); } }, { k: 'ach', l: 'Ach.', num: true, n: 0, get: function (r) { return r.f.ach; }, fmt: function (r, x) { return achTxt(x); } });
+  if (P.partial) cols.push({ k: 'tFull', l: 'Month target', num: true, n: 1, get: function (r) { return r.f.tFull; }, fmt: function (r, x) { return fv(r.m, x); } });
+  groups.push(['Target', P.partial ? 3 : 2]);
+  h += H.panel('Lucknow RO — every parameter', A.tableBlock('xoSc', { search: false, title: 'Lucknow RO scorecard ' + P.label, file: 'LLRO_scorecard_' + P.F + '_' + P.T, cols: cols, groups: groups, rows: rows }), esc(P.label), null, true);
+  // sales areas: growth on each parameter
+  var hk = ['tot', 'dom', 'nd', 'k5nd', 'n10', 'ekyc', 'mi', 'ref'];
+  var srows = SAS.map(function (sa) { var o = { sa: sa }; hk.forEach(function (k) { var f = figs(M(k), 'sa', HOME + '|' + sa, P); o[k] = f.cy; o[k + 'g'] = f.g; }); return o; });
+  var ro = { sa: 'RO' }; hk.forEach(function (k) { var f = figs(M(k), 'ro', HOME, P); ro[k] = f.cy; ro[k + 'g'] = f.g; });
+  var hc = [{ k: 'sa', l: 'Sales area', get: function (r) { return r.sa === 'RO' ? 'Lucknow RO' : cap(r.sa); } }];
+  hk.forEach(function (k) { var m = M(k); hc.push({ k: k + 'g', l: sh(m), num: true, n: 1, tip: m.l, get: function (r) { return r[k + 'g']; }, fmt: function (r, x) { return '<span title="' + esc(fv(m, r[k]).replace(/<[^>]+>/g, '') + ' ' + unit(m)) + '">' + gtxt(m, x) + '</span><br><span class="muted small">' + fv(m, r[k]) + '</span>'; }, cls: function (r, x) { return 'h ' + (x == null ? '' : x > 0 ? 'x-up' : 'x-dn'); } }); });
+  h += H.panel('Sales areas — growth on each parameter', '<div class="x-heat">' + A.tableBlock('xoSa', { search: false, export: true, title: 'Sales areas growth ' + P.label, file: 'LLRO_SA_growth_' + P.F + '_' + P.T, cols: hc, rows: srows, foot: hc.map(function (c, i) { return i === 0 ? '<b>Lucknow RO</b>' : c.fmt(ro, c.get(ro)); }) }) + '</div>', 'Growth against last year · the figure below is this period', null, true);
+  h += '<div class="x-g2">' + H.panel('Total LPG — sales areas', saChart(M('tot'), P), 'MT') + H.panel('Total LPG — ' + (P.days > 70 ? 'month by month' : 'running total'), runChart(M('tot'), P), esc(P.label)) + '</div>';
+  h += insights(P);
+  h += cmpMini(['ekyc'], P);
+  return h;
+};
+/* plain-language reading of the period: what moved, where, and who */
+function insights(P) {
+  var out = [];
+  ['dom', 'nd', 'k5nd', 'ekyc', 'mi'].forEach(function (k) {
+    var m = M(k), f = figs(m, 'ro', HOME, P); if (f.cy == null || f.ly == null || f.g == null) return;
+    var sas = SAS.map(function (sa) { var x = figs(m, 'sa', HOME + '|' + sa, P); return { sa: sa, d: (x.cy || 0) - (x.ly || 0), g: x.g }; }).sort(function (a, b) { return a.d - b.d; });
+    var worst = sas[0], best = sas[sas.length - 1], u = unit(m) ? ' ' + unit(m) : '';
+    var s = '<b>' + esc(sh(m)) + '</b> ' + (f.g >= 0 ? 'up ' : 'down ') + gtxt(m, Math.abs(f.g)).replace(/^[+−]/, '') + ' (' + fv(m, f.cy) + ' against ' + fv(m, f.ly) + u + ').';
+    if (f.g < 0 && worst.d < 0) s += ' Biggest fall: ' + cap(worst.sa) + ' (' + fv(m, worst.d) + u + ', ' + gtxt(m, worst.g) + ').';
+    if (best.d > 0) s += ' Best: ' + cap(best.sa) + ' (+' + fv(m, best.d) + u + ').';
+    if (P.partial && f.perDay != null && f.need > 0) s += ' To reach last year’s ' + P.fullLab + ': ' + fv(m, f.perDay, 0) + u + ' a day for the ' + P.left + ' days left.';
+    out.push({ s: s, bad: f.g < 0 });
+  });
+  // distributors with the largest domestic fall
+  var m = M('dom'), rows = distRows(m, P).filter(function (r) { return r.f.cy != null && r.f.ly; }).map(function (r) { r.d = r.f.cy - r.f.ly; return r; }).sort(function (a, b) { return a.d - b.d; });
+  if (rows.length) out.push({ s: '<b>Domestic — largest falls:</b> ' + rows.slice(0, 5).map(function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(tc(r.name)) + '</a> (' + fv(m, r.d) + ' MT)'; }).join(', ') + '.', bad: true });
+  if (!out.length) return '';
+  return H.panel('What the numbers say', '<ul class="x-ins">' + out.map(function (o) { return '<li class="' + (o.bad ? 'b' : 'g') + '">' + o.s + '</li>'; }).join('') + '</ul>', esc(P.label));
+}
+function goOf(k) { var m = M(k); if (!m) return 'overview'; if (/^(n10|n10n|n10d|nvNd|nvDom|k10)$/.test(k)) return 'xNavya'; if (k === 'ekyc') return 'xEkyc'; if (/^(mi|hose|insp)$/.test(k)) return 'xMi'; if (m.src === 'sf') return 'sales'; if (/^(ref|dacPct|bk|dc|otp|pay)$/.test(k)) return 'dac'; return 'cmp'; }
+function arbCard() {
+  var F = S.V && S.V.roF; if (!F || F.arbFy == null) return '';
+  var ly = F.arbFyLy, g = ly ? (F.arbFy - ly) / ly * 100 : null;
+  return '<div class="x-card" data-go="arb" style="cursor:pointer"><div class="l">ARB ORC <span>₹ lakh · FY to date</span></div><div class="v">' + fmt(F.arbFy / 1e5, 2) + '</div><div class="c">' + (g != null ? chip({ u: '' }, g) + ' vs ' + fmt(ly / 1e5, 2) + ' last year' : 'From the ARB portal + plant hose') + '</div><div class="s"><span>This month ₹' + (F.arbM != null ? fmt(F.arbM / 1e5, 2) : '—') + ' lakh</span><span>' + (F.arbFyOrders != null ? fmt(F.arbFyOrders, 0) + ' orders' : '') + '</span></div></div>';
+}
+
+/* ================= menu ================= */
+var GROUPS = [
+  ['overview', 'Overview', 'overview', [['overview', 'Summary'], ['aop', 'Targets (AOP)']]],
+  ['sales', 'Sales', 'sales', [['sales', 'Sales']]],
+  ['xNavya', 'HP Navya', 'navya', [['xNavya', 'Performance'], ['navya', 'Today & month targets']]],
+  ['xEkyc', 'e-KYC', 'ekyc', [['xEkyc', 'Performance'], ['ekyc', 'Coverage & pending'], ['repEkyc', 'Distributor report']]],
+  ['xMi', 'MI & safety', 'mi', [['xMi', 'Performance'], ['mi', 'Coverage & exceptions'], ['repMi', 'Distributor report']]],
+  ['arb', 'ARB', 'arb', [['arb', 'ARB'], ['arbstk', 'Stock by item']]],
+  ['cmp', 'Zone & All-India', 'national', [['cmp', 'RO comparison'], ['tracker', 'Market share (LPG Tracker)']]],
+  ['xDist', 'Distributors', 'dist', [['xDist', 'Scorecard'], ['card', 'Report card']]],
+  ['live', 'Operations', 'book', [['live', 'Live today'], ['booking', 'Booking status'], ['book', 'Bookings & stock'], ['dac', 'Deliveries & DAC'], ['digital', 'HP Pay & digital'], ['cyl', 'Cylinder stock'], ['rec', 'Stock recovery'], ['repPb', 'Pending bookings']]],
+  ['insp', 'Inspection & MDG', 'insp', [['insp', 'Inspection status'], ['inspPlan', 'Inspection plan'], ['mdg', 'MDG cases'], ['mdgReg', 'MDG register'], ['inspRecon', 'Reports received'], ['distList', 'Distributor list'], ['mail', 'E-mail distributors']]],
+  ['admin', 'Setup', 'admin', [['admin', 'Upload & setup', 1], ['checks', 'Data checks'], ['builder', 'Report builder']]]
+];
+var GI = {}, OF = {};
+GROUPS.forEach(function (g) { GI[g[0]] = { id: g[0], label: g[1], icon: g[2], sub: g[3] }; g[3].forEach(function (s) { OF[s[0]] = g[0]; A.PAGE_TITLE[s[0]] = g[1] + (g[3].length > 1 ? ' · ' + s[1] : ''); }); if (A.ICON && !A.ICON[g[0]]) A.ICON[g[0]] = A.ICON[g[2]] || A.ICON.kpi; });
+var REDIRECT = { command: 'overview', ask: 'overview', kpi: 'overview', sa: 'overview', dist: 'xDist', national: 'cmp', period: 'overview', trends: 'overview', sadash: 'overview' };
+// sub pages that were whole pages keep their own drawing; the sub-tab bar goes on top
+GROUPS.forEach(function (g) { g[3].forEach(function (s) { var id = s[0]; if (/^(overview|sales|xNavya|xEkyc|xMi|cmp|xDist)$/.test(id) || !PAGES[id]) return; var orig = PAGES[id]; PAGES[id] = function () { return subBar(g[0]) + orig.apply(this, arguments); }; }); });
+// the All-India page's "Open LPG Tracker" note is not needed inside the group
+A.NAV.length = 0;
+A.NAV.push(['Lucknow LPG RO', GROUPS.slice(0, 9).map(function (g) { return [g[0], g[1]]; })]);
+A.NAV.push(['Inspection', [['insp', 'Inspection & MDG']]]);
+A.NAV.push(['Owner', [['admin', 'Setup']]]);
+var origRender = A.renderPage;
+A.renderPage = function () {
+  if (REDIRECT[S.page]) S.page = REDIRECT[S.page];
+  origRender.apply(this, arguments);
+  var gid = OF[S.page] || S.page, rail = document.getElementById('rail');
+  if (rail) [].forEach.call(rail.querySelectorAll('.nav[data-page]'), function (b) { if (b.dataset.page === gid) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  var bn = document.getElementById('bnav');
+  if (bn && H.icon) bn.innerHTML = [['overview', 'Overview'], ['sales', 'Sales'], ['xNavya', 'Navya'], ['xDist', 'Distributors'], ['more', 'More']].map(function (p) { return '<button type="button" ' + (p[0] === 'more' ? 'data-act="more"' : 'data-page="' + p[0] + '"') + (gid === p[0] ? ' aria-current="page"' : '') + '>' + H.icon(p[0] === 'more' ? 'more' : GI[p[0]].icon) + '<span>' + p[1] + '</span></button>'; }).join('');
+};
+
+/* ================= theme: warm by default, dark on request ================= */
+(function () {
+  var KEY = 'llro.theme';
+  try { if (localStorage.getItem('llro.warm1') !== '1') { localStorage.setItem(KEY, 'warm'); localStorage.setItem('llro.warm1', '1'); } } catch (e) {}
+  function apply() {
+    var t = null; try { t = localStorage.getItem(KEY); } catch (e) {} if (t !== 'dark') t = 'warm';
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.getElementById('themeBtn'); if (b) { b.setAttribute('aria-label', t === 'dark' ? 'Switch to the light look' : 'Switch to the dark look'); b.dataset.tip = t === 'dark' ? 'Light look' : 'Dark look'; }
+    var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', t === 'dark' ? '#0b1116' : '#1b2a4a');
+  }
+  A.applyTheme = apply; apply();
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.onclick = function () { var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'warm' : 'dark'; try { localStorage.setItem(KEY, t); } catch (e) {} apply(); };
+  if (!document.getElementById('x10Font')) { var l = document.createElement('link'); l.id = 'x10Font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
+})();
+
+/* ================= distributor e-mail IDs by SAP code (20 Dec 2026: the official list; the old IDs are dropped) =================
+   Every distributor's mailbox is <SAP code>@hpgas.hpcl.in; the copy goes to the sales area's LPG SO mailbox. */
+var SO_MAIL = { ETAWAH: 'itaw.lpgso@hpcl.in', SITAPUR: 'stpr.lpgso@hpcl.in', KANPUR: 'kanp.lpgso@hpcl.in', JHANSI: 'jhsi.lpgso@hpcl.in', LUCKNOW: 'lko.lpgso@hpcl.in' };
+function officialMail() {
+  var M0 = S.settings && S.settings.master; if (!M0 || !M0.list || M0.x10) return;
+  M0.list.forEach(function (r) { var c = String(r.code || '').replace(/^0+/, ''); if (/^\d{8}$/.test(c)) { r.email = c + '@hpgas.hpcl.in'; r.cc1 = SO_MAIL[r.sa] || ''; r.cc2 = ''; } else { r.email = ''; r.cc1 = SO_MAIL[r.sa] || ''; r.cc2 = ''; } });
+  M0.x10 = 1;
+}
+A.officialMail = officialMail;
+var origMail = PAGES.mail; if (origMail) PAGES.mail = function () { officialMail(); return origMail.apply(this, arguments); };
+var origDl = PAGES.distList; if (origDl) PAGES.distList = function () { officialMail(); return origDl.apply(this, arguments); };
+setInterval(officialMail, 5000); officialMail();
+
+/* the older detail pages added their own "day, month and FY" and "History" blocks on top: the Performance tab now shows
+   these (with last year's whole month), so they are dropped where a Performance tab exists */
+['ekyc', 'mi', 'navya', 'dist', 'sa', 'kpi', 'national'].forEach(function (pg) { if (A.PAGE_KEYS) delete A.PAGE_KEYS[pg]; if (A.PH_KEYS) delete A.PH_KEYS[pg]; });
+A.X10 = { period: period, figs: figs, M: M, GROUPS: GROUPS };
+})(App);
+</script>
+<!--x10-end-->
 </body>
 </html>
