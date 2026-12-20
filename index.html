@@ -5546,7 +5546,7 @@ var Store = (function () {
         var t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), age = (lastT - t) / 864e5;
         if (!(age < keepDaily || (monthEnd[d.slice(0, 7)] === d && fyStartY(d) >= fy - 1))) { delete state.sums[d]; dropped.daily++; }
       });
-      if (state.arb && state.arb.orders) state.arb.orders = state.arb.orders.filter(function (o) { return !o.date || fyStartY(o.date) >= fy - 1; });
+      if (state.arb && state.arb.orders) state.arb.orders = state.arb.orders.filter(function (o) { return !o.date || fyStartY(o.date) >= fy - 2; });   // 20 Dec 2026: two years back, so last FY has its own last year
       if (state.hose && state.hose.lines) { var n0 = state.hose.lines.length; state.hose.lines = state.hose.lines.filter(function (l) { return l.date && fyStartY(l.date) >= fy - 1; }); dropped.hose = n0 - state.hose.lines.length; }
     }
     var used = {}; Object.keys(state.sums || {}).forEach(function (d) { var s = state.sums[d]; (s.dc ? s.dc.c : Object.keys(s.dist || {})).forEach(function (c) { used[c] = 1; }); });
