@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-20T05:51:57.196Z",
+ "updated": "2026-12-20T05:53:19.357Z",
  "open": [
   {
    "key": "wrong",
@@ -75,10 +75,10 @@
    "say": "Report fetcher stuck on one job in Chrome"
   },
   {
-   "key": "dashlate",
+   "key": "preflight",
    "level": "warn",
-   "since": "2026-12-20T05:46:11.046Z",
-   "say": "LLRO Dashboard not up by 09:55 IST — see the Mac notice for the reason"
+   "since": "2026-12-20T05:52:02.790Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
