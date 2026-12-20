@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-20T06:04:38.790Z",
+ "updated": "2026-12-20T06:06:10.787Z",
  "open": [
   {
    "key": "wrong",
@@ -51,12 +51,6 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "signin",
-   "level": "warn",
-   "since": "2026-12-20T01:39:10.940Z",
-   "say": "Sign-in needed on the Mac: ARB"
-  },
-  {
    "key": "indentcheck",
    "level": "warn",
    "since": "2026-12-20T04:07:17.425Z",
@@ -73,12 +67,6 @@
    "level": "warn",
    "since": "2026-12-20T05:53:58.522Z",
    "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "incomplete",
-   "level": "warn",
-   "since": "2026-12-20T06:01:10.721Z",
-   "say": "Today's reports are not complete"
   }
  ]
 }
