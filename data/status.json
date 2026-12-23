@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-23T10:02:45.160Z",
+ "updated": "2026-12-23T10:37:45.204Z",
  "open": [
   {
    "key": "wrong",
@@ -49,6 +49,12 @@
    "level": "warn",
    "since": "2026-12-23T09:09:52.057Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-23T10:36:45.187Z",
+   "say": "Sign-in needed on the Mac: ARB"
   }
  ]
 }
