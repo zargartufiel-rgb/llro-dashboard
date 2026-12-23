@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-23T13:34:47.577Z",
+ "updated": "2026-12-23T13:54:47.574Z",
  "open": [
   {
    "key": "wrong",
@@ -55,6 +55,12 @@
    "level": "warn",
    "since": "2026-12-23T13:11:15.150Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-23T13:54:47.440Z",
+   "say": "Sign-in needed on the Mac: Dealer evaluation"
   }
  ]
 }
