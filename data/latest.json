@@ -1,14 +1,14 @@
 {
  "app": "llro-dashboard",
  "v": 4,
- "version": "20261223T041047Z",
- "updatedAt": "2026-12-23T04:10:47.972Z",
+ "version": "20261223T042214Z",
+ "updatedAt": "2026-12-23T04:22:14.582Z",
  "note": "Daily data for 22 Dec 2026",
  "enc": true,
  "salt": "cGU4lrzrNpjLplZwUJRMrw==",
  "iter": 250000,
  "check": "TExSMRq7t2Fu7TrRdxMRJMEb1JZ+sI8hKN/1dhVbucjo1fYe+orQ",
- "state": "data/state-20261223T041047Z.bin",
+ "state": "data/state-20261223T042214Z.bin",
  "days": {
   "2026-10-25": "data/day-2026-10-25-20261026T051826Z.bin",
   "2026-10-24": "data/day-2026-10-24-20261026T043853Z.bin",
@@ -69,7 +69,7 @@
   "2026-12-19": "data/day-2026-12-19-20261220T132405Z.bin",
   "2026-12-20": "data/day-2026-12-20-20261221T042937Z.bin",
   "2026-12-21": "data/day-2026-12-21-20261222T043516Z.bin",
-  "2026-12-22": "data/day-2026-12-22-20261223T041047Z.bin"
+  "2026-12-22": "data/day-2026-12-22-20261223T042214Z.bin"
  },
  "gh": {
   "owner": "zargartufiel-rgb",
