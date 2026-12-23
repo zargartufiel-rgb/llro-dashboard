@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-23T03:33:18.479Z",
+ "updated": "2026-12-23T03:35:47.593Z",
  "open": [
   {
    "key": "wrong",
@@ -61,6 +61,12 @@
    "level": "warn",
    "since": "2026-12-23T03:14:21.733Z",
    "say": "Report fetcher stuck on one job in Chrome"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-23T03:34:47.584Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
