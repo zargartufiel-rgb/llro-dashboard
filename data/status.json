@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-23T08:51:24.250Z",
+ "updated": "2026-12-23T09:10:18.505Z",
  "open": [
   {
    "key": "wrong",
@@ -53,7 +53,7 @@
   {
    "key": "preflight",
    "level": "warn",
-   "since": "2026-12-23T05:43:21.494Z",
+   "since": "2026-12-23T09:09:52.057Z",
    "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
