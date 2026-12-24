@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-24T02:26:40.517Z",
+ "updated": "2026-12-24T02:28:19.559Z",
  "open": [
   {
    "key": "wrong",
@@ -48,13 +48,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-24T01:31:04.805Z",
-   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire, Dealer evaluation"
-  },
-  {
-   "key": "agentstuck",
-   "level": "warn",
-   "since": "2026-12-24T02:05:18.127Z",
-   "say": "Report fetcher stuck on one job in Chrome"
+   "say": "Sign-in needed on the Mac: ARB, HP Gas web, Spotfire"
   },
   {
    "key": "preflight",
