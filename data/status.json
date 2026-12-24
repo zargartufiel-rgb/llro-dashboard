@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-24T13:33:47.961Z",
+ "updated": "2026-12-24T14:04:44.383Z",
  "open": [
   {
    "key": "wrong",
@@ -45,10 +45,16 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "preflight",
+   "key": "ims",
    "level": "warn",
-   "since": "2026-12-24T11:45:22.099Z",
-   "say": "Morning self-check found something that needs you on the Mac"
+   "since": "2026-12-24T14:02:13.972Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "jobsignin",
+   "level": "warn",
+   "since": "2026-12-24T14:02:37.209Z",
+   "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
   }
  ]
 }
