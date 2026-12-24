@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-24T13:17:47.840Z",
+ "updated": "2026-12-24T13:23:47.924Z",
  "open": [
   {
    "key": "wrong",
@@ -48,7 +48,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-24T03:39:46.813Z",
-   "say": "Sign-in needed on the Mac: ARB"
+   "say": "Sign-in needed on the Mac: ARB, HP Gas web"
   },
   {
    "key": "preflight",
@@ -57,10 +57,10 @@
    "say": "Morning self-check found something that needs you on the Mac"
   },
   {
-   "key": "agentstuck",
+   "key": "jobsignin",
    "level": "warn",
-   "since": "2026-12-24T13:17:47.833Z",
-   "say": "Report fetcher stuck on one job in Chrome"
+   "since": "2026-12-24T13:18:27.263Z",
+   "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
   }
  ]
 }
