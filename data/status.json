@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-24T14:33:47.992Z",
+ "updated": "2026-12-24T14:52:35.570Z",
  "open": [
   {
    "key": "wrong",
@@ -49,6 +49,12 @@
    "level": "warn",
    "since": "2026-12-24T14:32:47.973Z",
    "say": "Sign-in needed on the Mac: Spotfire"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-24T14:51:35.552Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
