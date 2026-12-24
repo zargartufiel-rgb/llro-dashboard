@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-24T14:30:12.617Z",
+ "updated": "2026-12-24T14:33:47.992Z",
  "open": [
   {
    "key": "wrong",
@@ -43,6 +43,12 @@
    "level": "error",
    "since": "2026-12-12T16:55:34.147Z",
    "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-24T14:32:47.973Z",
+   "say": "Sign-in needed on the Mac: Spotfire"
   }
  ]
 }
