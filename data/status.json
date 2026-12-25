@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-25T01:59:28.520Z",
+ "updated": "2026-12-25T04:47:03.541Z",
  "open": [
   {
    "key": "wrong",
@@ -43,6 +43,42 @@
    "level": "error",
    "since": "2026-12-12T16:55:34.147Z",
    "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2026-12-25T01:59:28.525Z",
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire, Dealer evaluation"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2026-12-25T03:59:09.475Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "indentcheck",
+   "level": "warn",
+   "since": "2026-12-25T04:12:31.140Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "agentstuck",
+   "level": "warn",
+   "since": "2026-12-25T04:46:03.524Z",
+   "say": "Report fetcher stuck on one job in Chrome"
+  },
+  {
+   "key": "dashlate",
+   "level": "warn",
+   "since": "2026-12-25T04:46:03.524Z",
+   "say": "LLRO Dashboard not up by 09:55 IST — see the Mac notice for the reason"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2026-12-25T04:46:16.304Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
