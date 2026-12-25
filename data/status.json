@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-25T04:53:13.735Z",
+ "updated": "2026-12-25T05:01:22.489Z",
  "open": [
   {
    "key": "wrong",
@@ -48,18 +48,12 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-25T01:59:28.525Z",
-   "say": "Sign-in needed on the Mac: ARB, HP Gas web, Spotfire"
+   "say": "Sign-in needed on the Mac: ARB"
   },
   {
    "key": "ims",
    "level": "warn",
    "since": "2026-12-25T03:59:09.475Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "indentcheck",
-   "level": "warn",
-   "since": "2026-12-25T04:12:31.140Z",
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
@@ -79,6 +73,12 @@
    "level": "warn",
    "since": "2026-12-25T04:52:13.743Z",
    "say": "Sign-in needed on the Mac: Dealer evaluation"
+  },
+  {
+   "key": "verifypub",
+   "level": "warn",
+   "since": "2026-12-25T05:00:24.945Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
