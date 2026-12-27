@@ -80,7 +80,6 @@ A.renderPage = function () {
 setTimeout(live, 3000);
 })(App);
 
-
 /* ===== Refill Sales tab (added 27 Dec 2026) — reads data/refill.bin (passcode-encrypted, same as the rest of the
    board) and shows Lucknow RO refill / new-connection / DBC detail with a From–To month picker, by sales area,
    per distributor, and a zone / all-India comparison. Self-contained and additive. ===== */
@@ -114,9 +113,9 @@ setTimeout(live, 3000);
   function sumAgg(byMonth, ks) { var o = { dbcCyl: 0, dbcMt: 0, ncCyl: 0, ncMt: 0, refCyl: 0, refMt: 0 }; if (!byMonth) return o; for (var i = 0; i < ks.length; i++) { var a = byMonth[ks[i]]; if (a) for (var f in o) o[f] += a[f] || 0; } return o; }
   function uF() { return RF.unit === 'cyl' ? { ref: 'refCyl', nc: 'ncCyl', dbc: 'dbcCyl', f: f0 } : { ref: 'refMt', nc: 'ncMt', dbc: 'dbcMt', f: f2 }; }
 
-  function style() {
-    if (document.getElementById('rf-css')) return '';
-    return '<style id="rf-css">'
+  function ensureStyle() {
+    if (document.getElementById('rf-css')) return;
+    var css = ''
       + '.rf-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:4px 0 16px}'
       + '.rf-f{display:flex;flex-direction:column;gap:4px}.rf-f label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}'
       + '.rf-sel{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;min-width:118px}'
@@ -138,7 +137,8 @@ setTimeout(live, 3000);
       + '.rf-tools{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.rf-tools input{padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:210px;font:inherit;background:var(--bg);color:var(--ink)}'
       + '.rf-pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--accent-soft,#e8eef8);color:var(--accent)}'
       + '.rf-brow{display:flex;align-items:center;gap:8px;margin:5px 0}.rf-blab{width:120px;font-size:12px;color:var(--ink);text-align:right;flex:none}.rf-btrack{flex:1;background:rgba(0,0,0,.05);border-radius:5px;height:16px;overflow:hidden}.rf-bfill{height:100%;border-radius:5px}.rf-bval{width:92px;font-size:12px;color:var(--muted);flex:none}'
-      + '</style>';
+      ;
+    var el = document.createElement('style'); el.id = 'rf-css'; el.textContent = css; (document.head || document.documentElement).appendChild(el);
   }
 
   function kpis(ks) {
@@ -218,15 +218,16 @@ setTimeout(live, 3000);
   }
 
   A.PAGES.xRefill = function () {
+    ensureStyle();
     var M = RF.d;
-    if (!M) { load(); return '<div>' + style() + '<p class="rf-note" style="padding:20px 0">' + (RF.err ? 'Could not load the Refill data: ' + esc(RF.err) : 'Loading Refill Sales…') + '</p></div>'; }
+    if (!M) { load(); return '<div><p class="rf-note" style="padding:20px 0">' + (RF.err ? 'Could not load the Refill data: ' + esc(RF.err) : 'Loading Refill Sales…') + '</p></div>'; }
     var ks = rangeKeys();
     var opts = function (sel) { return keysAll().map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + esc(labelOf(k)) + '</option>'; }).join(''); };
     var vbtn = function (v, l) { return '<button class="' + (RF.view === v ? 'on' : '') + '" onclick="App.RF.set(\'view\',\'' + v + '\')">' + l + '</button>'; };
     var ubtn = function (v, l) { return '<button class="' + (RF.unit === v ? 'on' : '') + '" onclick="App.RF.set(\'unit\',\'' + v + '\')">' + l + '</button>'; };
     var panel = ({ llro: panelLLRO, sa: panelSA, dist: panelDist, zone: panelZone })[RF.view](ks);
     var foot = 'Figures from the HPCL Refill Sales Dashboard (Spotfire), all-India pull filtered to Lucknow RO. Months: ' + M.months.map(function (m) { return esc(m.label); }).join(', ') + '. Updated ' + esc(new Date(M.builtAt).toLocaleString('en-IN')) + '.';
-    return '<div>' + style()
+    return '<div>'
       + '<div class="rf-bar">'
       + '<div class="rf-f"><label>From</label><select class="rf-sel" onchange="App.RF.set(\'from\',this.value)">' + opts(RF.from) + '</select></div>'
       + '<div class="rf-f"><label>To</label><select class="rf-sel" onchange="App.RF.set(\'to\',this.value)">' + opts(RF.to) + '</select></div>'
