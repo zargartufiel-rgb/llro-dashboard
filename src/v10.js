@@ -1140,6 +1140,7 @@ var GROUPS = [
   ['xFtr', '5 kg FTR', 'sales', [['xFtr', '5 kg FTR']], 'Sales'],
   ['xNavya', 'HP Navya', 'navya', [['xNavya', 'New connections'], ['xNvNd', 'ND sales'], ['xNvDom', 'Domestic sales'], ['navya', 'Today & month targets']], 'Sales'],
   ['sales', 'All products', 'trends', [['sales', 'All products']], 'Sales'],
+  ['xRefill', 'Refill sales', 'trends', [['xRefill', 'Refill sales']], 'Sales'],
   ['xStock', 'Stock position', 'book', [['xStock', 'Stock with distributors'], ['cyl', 'Cylinder stock report']], 'Stock'],
   ['rec', 'Stock recovery', 'rec', [['rec', 'Stock recovery']], 'Stock'],
   ['xAge', 'Bookings & ageing', 'book', [['xAge', 'Ageing — live'], ['booking', 'Booking status'], ['book', 'Bookings & stock'], ['repPb', 'Pending booking report']], 'Stock'],
