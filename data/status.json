@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-29T10:58:50.085Z",
+ "updated": "2026-12-29T13:49:39.817Z",
  "open": [
   {
    "key": "wrong",
@@ -60,13 +60,19 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-29T05:10:19.753Z",
-   "say": "Sign-in needed on the Mac: ARB"
+   "say": "Sign-in needed on the Mac: ARB, Spotfire"
   },
   {
    "key": "preflight",
    "level": "warn",
    "since": "2026-12-29T10:58:23.945Z",
    "say": "Morning self-check found something that needs you on the Mac"
+  },
+  {
+   "key": "agentstuck",
+   "level": "warn",
+   "since": "2026-12-29T13:49:39.053Z",
+   "say": "Report fetcher stuck on one job in Chrome"
   }
  ]
 }
