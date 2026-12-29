@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-29T03:50:19.712Z",
+ "updated": "2026-12-29T04:01:22.698Z",
  "open": [
   {
    "key": "wrong",
@@ -79,6 +79,12 @@
    "level": "warn",
    "since": "2026-12-29T02:31:10.851Z",
    "say": "Sign-in needed on the Mac: Spotfire"
+  },
+  {
+   "key": "indentcheck",
+   "level": "warn",
+   "since": "2026-12-29T04:00:22.696Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
   }
  ]
 }
