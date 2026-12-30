@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-30T15:12:48.458Z",
+ "updated": "2026-12-30T15:16:09.930Z",
  "open": [
   {
    "key": "wrong",
@@ -73,12 +73,6 @@
    "level": "warn",
    "since": "2026-12-30T12:00:01.039Z",
    "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
-  },
-  {
-   "key": "ims",
-   "level": "warn",
-   "since": "2026-12-30T12:16:52.537Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
    "key": "preflight",
