@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-30T15:02:48.487Z",
+ "updated": "2026-12-30T15:04:08.369Z",
  "open": [
   {
    "key": "wrong",
@@ -79,12 +79,6 @@
    "level": "warn",
    "since": "2026-12-30T12:16:52.537Z",
    "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "publish",
-   "level": "error",
-   "since": "2026-12-30T12:34:17.881Z",
-   "say": "The dashboard could not be updated"
   },
   {
    "key": "preflight",
