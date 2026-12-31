@@ -92,6 +92,7 @@ tr.x-zone td{background:#fdf6ea}
 .x-ins li{padding:9px 12px 9px 14px;border-radius:8px;background:var(--surface-2);border-left:4px solid var(--line-2);line-height:1.45}
 .x-ins li.b{border-left-color:var(--bad)} .x-ins li.g{border-left-color:var(--good)}
 .x-fresh{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.x-card .l .x-asof,.x-asof{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:650;white-space:nowrap}
 .x-fresh span{padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
 .x-fresh span b{font-weight:650;color:var(--ink-2)}
 .x-fresh span.late{background:var(--warn-bg);border-color:transparent} .x-fresh span.late b{color:var(--warn)}

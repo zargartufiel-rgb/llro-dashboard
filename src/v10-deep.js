@@ -33,7 +33,7 @@ function stk(sk, F) { var d = STK[sk], o = {}; if (!F || !d) return null; ['F', 
 function distF(code) { var V = S.V; if (!V) return null; if (!V._x10dix) { V._x10dix = {}; V.dists.forEach(function (r) { V._x10dix[String(r.code).replace(/^0+/, '')] = r; }); } var r = V._x10dix[code]; return r ? r.F : null; }
 function saF(sa) { return S.V && S.V.saF ? S.V.saF[sa] : null; }
 /* average cylinders a day over the 30 days to the data date (for days of stock cover) */
-function perDay30(m, lvl, key) { var E = endDay(), a = add(E, -29); var x = sum(m, lvl, key, a, E); return x == null ? null : x / 30; }
+function perDay30(m, lvl, key) { var E = endDay(), a; E = srcLast(m.src, add(E, -9), E) || E; a = add(E, -29); var x = sum(m, lvl, key, a, E); return x == null ? null : x / 30; }
 /* the indent sheet's month target for a distributor (cylinders), pro-rata for the period when it lies in one month */
 function distTarget(pid, code, P) {
   var P0 = PRODS[pid]; if (!P0.tg || P.F.slice(0, 7) !== P.T.slice(0, 7)) return null;
@@ -48,7 +48,7 @@ function deep(pid) {
   var P0 = PRODS[pid], P = period(); if (P0.prev) P = prevMonthMode(P);
   var mks = P.mks.concat(HI.monthsOf(add(P.E, -29), P.E)).concat(HI.monthsOf(fyS(P.T), P.E)).concat(HI.monthsOf(lyOf(fyS(P.T)), lyOf(fyE(P.T))));
   if (!HI.need(mks, S.page)) return loading(P);
-  var mC = pm(pid, 'cyl'), mT = pm(pid, 'MT'), main = P0.main === 'MT' ? mT : mC, other = main === mT ? mC : mT;
+  var mC = pm(pid, 'cyl'), mT = pm(pid, 'MT'), main = P0.main === 'MT' ? mT : mC, other = main === mT ? mC : mT; P = capP(mT, P);
   var h = periodBar(P) + errNote() + srcGap(mT, P) + dlBar(pid);
   var fC = figs(mC, 'ro', HOME, P), fT = figs(mT, 'ro', HOME, P), tot = figs(HI.HK.tot, 'ro', HOME, P);
   var dists = homeDists(), act = function (a, b) { return dists.filter(function (k) { var x = sum(mC, 'dist', k, a, b); return x && x > 0.5; }).length; };

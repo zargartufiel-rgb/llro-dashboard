@@ -76,9 +76,29 @@ function prevMonthMode(P) {
   o.lyF = pm0; o.lyT = shift(P.T); o.lyFullF = pm0; o.lyFullT = mEnd(pm0);
   o.cmpName = 'Last month'; o.vs = 'last month'; o.fullLab = 'whole month';
   o.lyLab = o.partial ? 'Last month, same days' : 'Last month'; o.lyFullLab = 'Last month, whole month';
-  o.mks = P.mks.concat(HI.monthsOf(pm0, mEnd(pm0)));
+  o.mks = P.mks.concat(HI.monthsOf(pm0, mEnd(pm0))); o.shift = shift;
   return o;
 }
+/* 31 Dec 2026 (Tufiel): sales came a day after the other reports, so 29 days were set against 30 days of last year. Each
+   parameter is now compared only up to the last day its own source has: same days last year, pro-rata target, days left. */
+var CAPM = {};
+function srcLast(src, a, b) {
+  var mo = HI.state.months || {}, tm = mo[b.slice(0, 7)], id = src + a + b, c0 = CAPM[id]; if (c0 && c0.m === tm) return c0.v;
+  var has = function (d) { var M = mo[d.slice(0, 7)], c = M && M.cov && M.cov[src]; return !!(c && c[d] && c[d] !== 'fail'); };
+  var L = b; while (L >= a && !has(L)) L = add(L, -1);
+  if (L < a) L = null; else for (var i = 1, d = add(L, -1), z = L; i <= 4 && d >= a; i++, d = add(d, -1)) if (!has(d)) { L = add(d, -1); }   // a day still missing just before it: stop before the gap
+  if (L && (L < a || !has(L))) L = null;
+  CAPM[id] = { m: tm, v: L }; return L;
+}
+function capP(m, P) {
+  if (!m || !m.src || m.bk || !HI.state.months) return P;
+  var B = P.base || P, t = srcLast(m.src, B.F, B.T); if (!t || t >= B.T) return B;
+  var o = {}; for (var k in B) o[k] = B[k];
+  o.base = B; o.T = t; o.lyT = (B.shift || lyOf)(t); o.days = nDays(B.F, t); o.partial = true; o.left = Math.max(0, nDays(t, B.fullT) - 1);
+  if (B.cmpName !== 'Last month') o.lyLab = 'Last year, same days'; else o.lyLab = 'Last month, same days';
+  return o;
+}
+function asOf(m, P) { var Q = capP(m, P); return Q.base ? ' <span class="x-asof" title="This report has come in up to ' + esc(dl(Q.T)) + '; it is compared with the same days">to ' + esc(ds(Q.T)) + '</span>' : ''; }
 function periodBar(P) {
   var E = P.E, mons = []; var m = (HI.START || '2025-04-01').slice(0, 7); while (m <= E.slice(0, 7)) { mons.push(m); var y = +m.slice(0, 4), mo = +m.slice(5, 7) + 1; if (mo > 12) { y++; mo = 1; } m = y + '-' + p2(mo); }
   mons.reverse();
@@ -101,7 +121,7 @@ function freshness(P) {
     return '<span class="' + cls + '">' + s[1] + ' <b>' + ds(to) + '</b></span>';
   }).join('') + (function () { var D = arbData(); return D.hTo ? '<span class="' + (Math.round((pd(want) - pd(D.hTo)) / 864e5) > 2 ? 'old' : 'ok') + '" title="Suraksha hose billed from the plant">Plant hose <b>' + ds(D.hTo) + '</b></span>' : ''; })() + '</div>';
 }
-function srcGap(m, P) { var to = srcTo(m.src === 'sf' ? 'sfy' : m.src); return to && to < P.T ? '<p class="note warn">' + esc(sh(m)) + ': figures only up to ' + esc(dl(to)) + ' — the days after that are not in yet, so this period is short against last year.</p>' : ''; }
+function srcGap(m, P) { var Q = capP(m, P); return Q.base ? '<p class="note warn">' + esc(sh(m)) + ': figures are in up to ' + esc(dl(Q.T)) + ', so they are compared with ' + esc(dl(Q.lyF) + ' – ' + dl(Q.lyT)) + ' (the same days).</p>' : ''; }
 document.addEventListener('change', function (e) {
   var t = e.target; if (!t || !t.dataset) return;
   if (t.dataset.xdate && t.value) { S.ui[t.dataset.xdate] = t.value; S.ui.gP = 'custom'; A.render(); }
@@ -169,6 +189,7 @@ function achCls(a) { return a == null ? '' : a >= 100 ? 'g' : a >= 90 ? 'w' : 'b
 function achTxt(a) { return a == null ? '<span class="muted">—</span>' : '<span class="x-ach ' + achCls(a) + '">' + fmt(a, 0) + '%</span>'; }
 /* one entity's figures for the period */
 function figs(m, lvl, key, P, share) {
+  P = capP(m, P);
   var cy = sum(m, lvl, key, P.F, P.T), ly = sum(m, lvl, key, P.lyF, P.lyT), lyFull = P.partial ? sum(m, lvl, key, P.lyFullF, P.lyFullT) : ly;
   var t = null, tFull = null;
   if (m.kpi) { try { var a = HI.targets(m, lvl, key, P.F, P.T, share); t = a.t; if (P.partial) { var b = HI.targets(m, lvl, key, P.fullF, P.fullT, share); tFull = b.t; } else tFull = t; } catch (e) {} }
@@ -232,6 +253,7 @@ function pairCols(cats, cy, ly, tg, m, o) {
 }
 /* running total through the period against last year's same days and the pro-rata target */
 function runChart(m, P) {
+  P = capP(m, P);
   if (isPct(m)) return dailyPct(m, P);
   if (P.days > 70) return monthCols(m, P);
   var cats = [], a = [], b = [], c = [], acc = 0, accL = 0, d = P.F, full = P.partial ? nDays(P.fullF, P.fullT) : P.days, tF = null;
@@ -248,16 +270,18 @@ function runChart(m, P) {
   return A.lines(ser, { h: 240, title: 'Running total' });
 }
 function runChartPrev(m, P) {
+  P = capP(m, P);
   var a = [], b = [], acc = 0, accL = 0, d = P.F, i = 0;
   while (d <= P.T) { acc += dayV(m, 'ro', HOME, d) || 0; var pd0 = add(P.lyF, i); if (pd0 <= P.lyFullT) accL += dayV(m, 'ro', HOME, pd0) || 0; a.push({ x: d, y: acc }); b.push({ x: d, y: accL }); d = add(d, 1); i++; }
   return A.lines([{ name: 'Last month, same days', color: 'var(--lyc)', pts: b, w: 2.4 }, { name: 'This month', color: 'var(--cy)', pts: a, w: 3 }], { h: 240 });
 }
 function dailyPct(m, P) {
-  var pts = [], ly = [], d = P.F; if (P.days > 70) return monthCols(m, P);
+  P = capP(m, P); var pts = [], ly = [], d = P.F; if (P.days > 70) return monthCols(m, P);
   while (d <= P.T) { pts.push({ x: d, y: dayV(m, 'ro', HOME, d) }); ly.push({ x: d, y: dayV(m, 'ro', HOME, lyOf(d)) }); d = add(d, 1); }
   return A.lines([{ name: 'Last year', color: 'var(--lyc)', pts: ly, w: 2 }, { name: 'This period', color: 'var(--cy)', pts: pts, w: 3 }], { h: 230, zero: false, yf: function (x) { return fmt(x, 1) + '%'; } });
 }
 function monthCols(m, P) {
+  P = capP(m, P);
   var cats = [], cy = [], ly = [], tg = [], mo = P.F.slice(0, 7);
   while (mo <= P.T.slice(0, 7)) {
     var a = mo + '-01', b = mEnd(a); if (a < P.F) a = P.F; if (b > P.T) b = P.T;
@@ -275,6 +299,7 @@ function loading(P) {
 function errNote() { var e = HI.state.err; return e && e !== 'none' ? '<p class="note bad">' + esc(e) + '</p>' : ''; }
 function ready(P) { return HI.need(P.mks, S.page); }
 function card(m, f, P, on, extra) {
+  P = capP(m, P);
   var bar = '', s1 = '', s2 = '';
   if (!isPct(m) && f.cy != null && (f.lyFull || f.tFull)) {
     var ref = Math.max(f.lyFull || 0, f.tFull || 0, f.cy) || 1, w = Math.min(100, f.cy / ref * 100);
@@ -282,8 +307,8 @@ function card(m, f, P, on, extra) {
   }
   if (P.partial && f.lyFull != null) s1 = '<span>' + (P.cmpName === 'Last month' ? 'Last month in full' : 'LY ' + esc(P.fullLab)) + ' <b>' + fv(m, f.lyFull) + '</b></span>';
   if (f.t != null) s2 = '<span>Target ' + fv(m, f.t) + ' · ' + achTxt(f.ach) + '</span>';
-  var need = f.perDay != null && f.need > 0 ? '<div class="s"><span>To match ' + (P.cmpName === 'Last month' ? 'last month' : 'LY ' + esc(P.fullLab)) + ': ' + fv(m, f.perDay, f.perDay < 10 ? m.dec : 0) + '/day for ' + P.left + ' days</span></div>' : '';
-  return '<div class="x-card' + (on ? ' on' : '') + '" data-xm="' + m.k + '"><div class="l">' + esc(sh(m)) + (unit(m) ? ' <span>' + esc(unit(m)) + '</span>' : '') + '</div>' +
+  var need = f.perDay != null && f.need > 0 ? '<div class="s"><span>To match ' + (P.cmpName === 'Last month' ? 'last month' : 'LY ' + esc(P.fullLab)) + ': ' + fv(m, f.perDay, f.perDay < 10 ? m.dec : 0) + (P.left === 1 ? ' on the last day' : '/day for ' + P.left + ' days') + '</span></div>' : '';
+  return '<div class="x-card' + (on ? ' on' : '') + '" data-xm="' + m.k + '"><div class="l">' + esc(sh(m)) + asOf(m, P) + (unit(m) ? ' <span>' + esc(unit(m)) + '</span>' : '') + '</div>' +
     '<div class="v">' + fv(m, f.cy) + '</div><div class="c">' + (f.ly == null || (!f.ly && !f.lyFull) ? '<span class="x-chip nt">new</span> ' + (P.lyT < (HI.START || '2025-04-01') ? 'the history starts on 1 Apr 2025' : 'nothing ' + P.vs) : chip(m, f.g) + ' vs ' + fv(m, f.ly) + ' ' + P.vs) + '</div>' + bar +
     '<div class="s">' + s1 + s2 + '</div>' + need + (extra || '') + '</div>';
 }
@@ -315,6 +340,7 @@ function stdCols(m, P, nameCol, opt) {
 }
 function hasT(m, P) { if (!m.kpi) return false; var f = figs(m, 'ro', HOME, P); return f.t != null || f.tFull != null; }
 function saTable(m, P, id) {
+  P = capP(m, P);
   var rows = SAS.map(function (sa) { return { name: cap(sa), sa: sa, f: figs(m, 'sa', HOME + '|' + sa, P) }; });
   var ro = { name: 'Lucknow RO', ro: 1, f: figs(m, 'ro', HOME, P) };
   var c = stdCols(m, P, { k: 'name', l: 'Sales area' }, { targets: hasT(m, P) });
@@ -326,6 +352,7 @@ function saChart(m, P) {
   return pairBars(items, m);
 }
 function distRows(m, P, saF) {
+  P = capP(m, P);
   var saFig = {}; SAS.forEach(function (sa) { saFig[sa] = sum(m, 'sa', HOME + '|' + sa, P.lyF, P.lyT); });
   return homeDists().filter(function (k) { return !saF || distSa(k) === saF; }).map(function (k) {
     var sa = distSa(k), lyv = sum(m, 'dist', k, P.lyF, P.lyT), share = sa && saFig[sa] && lyv != null && !isPct(m) ? { sa: sa, share: lyv / saFig[sa] } : { sa: sa, share: null };
@@ -333,6 +360,7 @@ function distRows(m, P, saF) {
   }).filter(function (r) { return r.f.cy != null || r.f.ly != null; });
 }
 function distTable(m, P, id) {
+  P = capP(m, P);
   var saF = S.ui[id + 'Sa'] || '';
   var rows = distRows(m, P, saF);
   var c = stdCols(m, P, { k: 'name', l: 'Distributor', opt: 1, fmt: function (r) { return '<a href="#" data-xdist="' + esc(r.code) + '">' + esc(tc(r.name)) + '</a> <span class="muted small">' + esc(r.code) + '</span>'; } }, { targets: hasT(m, P) });
@@ -399,6 +427,7 @@ PAGES.xMi = function () { return subBar('xMi') + board({ id: 'xmi', metrics: ['m
 /* ---------------- Zone & All-India ---------------- */
 var CMP = ['ref', 'ekyc', 'mi', 'n10', 'nc', 'dacPct', 'dbc', 'dpShare', 'hose'];
 function roFigs(m, P) {
+  P = capP(m, P);
   var keys = HI.keysOf('ro', P.lyF < P.F ? P.lyF : P.F, P.T);
   var rows = keys.map(function (k) { var cy = sum(m, 'ro', k, P.F, P.T), ly = sum(m, 'ro', k, P.lyF, P.lyT); return { ro: k, zone: zoneOf(k), cy: cy, ly: ly, g: growth(m, cy, ly), lyFull: P.partial ? sum(m, 'ro', k, P.lyFullF, P.lyFullT) : ly }; }).filter(function (r) { return r.cy != null; });
   var rank = function (list, key) { var s = list.filter(function (r) { return r[key] != null; }).slice().sort(function (a, b) { return b[key] - a[key]; }); s.forEach(function (r, i) { r['r' + key + (list === rows ? 'A' : 'Z')] = i + 1; }); };
@@ -421,7 +450,7 @@ function cmpMini(ks, P) {
 }
 PAGES.cmp = function () {
   var P = period(); if (!ready(P)) return subBar('cmp') + loading(P);
-  var cur = S.ui.xcM; if (CMP.indexOf(cur) < 0) cur = 'ekyc'; var m = M(cur);
+  var cur = S.ui.xcM; if (CMP.indexOf(cur) < 0) cur = 'ekyc'; var m = M(cur); P = capP(m, P);
   var rows = roFigs(m, P), me = rows.filter(function (r) { return r.ro === HOME; })[0] || {}, z = rows.filter(function (r) { return r.zone === MYZONE; });
   var h = subBar('cmp') + periodBar(P) + errNote();
   h += '<div class="x-mchips" data-xmgrp="xcM">' + CMP.map(function (k) { return '<button type="button" data-xm="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(sh(M(k))) + '</button>'; }).join('') + '</div>';
@@ -524,7 +553,7 @@ PAGES.overview = function () {
   h += '<div class="x-cards">' + top.map(function (k) { return card(M(k), figs(M(k), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="' + goOf(k) + '" data-xmk='); }).join('') + card(M('arb'), figs(M('arb'), 'ro', HOME, P), P, false).replace('data-xm=', 'data-go="xArb" data-xmk=') + '</div>';
   // scorecard: every parameter, one line each
   var rows = []; OV.forEach(function (g) { g[1].forEach(function (k) { var m = M(k); if (m) rows.push({ grp: g[0], k: k, m: m, name: sh(m), f: figs(m, 'ro', HOME, P) }); }); });
-  var cols = [{ k: 'grp', l: 'Area', get: function (r) { return r.grp; } }, { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-go="' + goOf(r.k) + '">' + esc(r.name) + '</a>' + (unit(r.m) ? ' <span class="muted small">' + esc(unit(r.m)) + '</span>' : ''); } },
+  var cols = [{ k: 'grp', l: 'Area', get: function (r) { return r.grp; } }, { k: 'name', l: 'Parameter', fmt: function (r) { return '<a href="#" data-go="' + goOf(r.k) + '">' + esc(r.name) + '</a>' + (unit(r.m) ? ' <span class="muted small">' + esc(unit(r.m)) + '</span>' : '') + asOf(r.m, P); } },
     { k: 'cy', l: 'Actual', num: true, n: 1, get: function (r) { return r.f.cy; }, fmt: function (r, x) { return fv(r.m, x); } },
     { k: 'ly', l: P.partial ? 'Same days' : 'Same period', num: true, n: 1, get: function (r) { return r.f.ly; }, fmt: function (r, x) { return fv(r.m, x); } },
     { k: 'g', l: 'Growth', num: true, n: 1, get: function (r) { return r.f.g; }, fmt: function (r, x) { return gtxt(r.m, x); }, cls: function (r, x) { return x == null ? '' : x > 0 ? 'x-up' : 'x-dn'; } }];
@@ -556,7 +585,7 @@ function insights(P, ks) {
     var s = '<b>' + esc(sh(m)) + '</b> ' + (f.g >= 0 ? 'up ' : 'down ') + gtxt(m, Math.abs(f.g)).replace(/^[+−]/, '') + ' (' + fv(m, f.cy) + ' against ' + fv(m, f.ly) + u + ').';
     if (f.g < 0 && worst.d < 0) s += ' Biggest fall: ' + cap(worst.sa) + ' (' + fv(m, worst.d) + u + ', ' + gtxt(m, worst.g) + ').';
     if (best.d > 0) s += ' Best: ' + cap(best.sa) + ' (+' + fv(m, best.d) + u + ').';
-    if (P.partial && f.perDay != null && f.need > 0) s += ' To reach last year’s ' + P.fullLab + ': ' + fv(m, f.perDay, f.perDay < 10 ? m.dec : 0) + u + ' a day for the ' + P.left + ' days left.';
+    if (P.partial && f.perDay != null && f.need > 0) s += ' To reach last year’s ' + P.fullLab + ': ' + fv(m, f.perDay, f.perDay < 10 ? m.dec : 0) + u + (capP(m, P).left === 1 ? ' on the last day.' : ' a day for the ' + capP(m, P).left + ' days left.');
     out.push({ s: s, bad: f.g < 0 });
   });
   // distributors with the largest domestic fall
@@ -614,7 +643,7 @@ function saleM(sk) {   // every sale of that cylinder size (the stock is the siz
   var codes = sk === '5' ? [['FTL5KG', 5], ['0948149', 5], ['R0948149', 5], ['0949109', 5], ['R0949109', 5]] : sk === '10' ? [['3223210', 10], ['10KGNAVYAFTLCOMP', 10], ['5141210', 10], ['0949210', 10], ['FTLCOMP10KG', 10]] : [['3223042', 47.5], ['0948042', 47.5], ['R0948042', 47.5], ['R3223042', 47.5]];
   return { k: 'sale' + sk, u: 'cyl', dec: 0, src: 'sf', f: function (o) { var t = 0, any = false; codes.forEach(function (x) { var v = o['i:' + x[0]]; if (v != null) { any = true; t += v * 1000 / x[1]; } }); return any ? t : null; } };
 }
-function perDay30(m, lvl, key) { var E = endDay(), a = add(E, -29); var x = sum(m, lvl, key, a, E); return x == null ? null : x / 30; }
+function perDay30(m, lvl, key) { var E = endDay(), a; E = srcLast(m.src, add(E, -9), E) || E; a = add(E, -29); var x = sum(m, lvl, key, a, E); return x == null ? null : x / 30; }
 /* the indent sheet's month target for a distributor (cylinders), pro-rata for the period when it lies in one month */
 function distTarget(pid, code, P) {
   var P0 = PRODS[pid]; if (!P0.tg || P.F.slice(0, 7) !== P.T.slice(0, 7)) return null;
@@ -629,14 +658,14 @@ function deep(pid) {
   var P0 = PRODS[pid], P = period(); if (P0.prev) P = prevMonthMode(P);
   var mks = P.mks.concat(HI.monthsOf(add(P.E, -29), P.E)).concat(HI.monthsOf(fyS(P.T), P.E)).concat(HI.monthsOf(lyOf(fyS(P.T)), lyOf(fyE(P.T))));
   if (!HI.need(mks, S.page)) return loading(P);
-  var mC = pm(pid, 'cyl'), mT = pm(pid, 'MT'), main = P0.main === 'MT' ? mT : mC, other = main === mT ? mC : mT;
+  var mC = pm(pid, 'cyl'), mT = pm(pid, 'MT'), main = P0.main === 'MT' ? mT : mC, other = main === mT ? mC : mT; P = capP(mT, P);
   var h = periodBar(P) + errNote() + srcGap(mT, P) + dlBar(pid);
   var fC = figs(mC, 'ro', HOME, P), fT = figs(mT, 'ro', HOME, P), tot = figs(HI.HK.tot, 'ro', HOME, P);
   var dists = homeDists(), act = function (a, b) { return dists.filter(function (k) { var x = sum(mC, 'dist', k, a, b); return x && x > 0.5; }).length; };
   var aCy = act(P.F, P.T), aLy = act(P.lyF, P.lyT), avg = fC.cy != null ? fC.cy / P.days : null;
   var cards = card(main, main === mT ? fT : fC, P, true) + card(other, other === mT ? fT : fC, P, false);
   cards += '<div class="x-card"><div class="l">Distributors selling <span>' + esc(P.label) + '</span></div><div class="v">' + aCy + '<small>of ' + dists.length + '</small></div><div class="c">' + (aLy ? chip({ u: 'nos' }, growth({ u: 'nos' }, aCy, aLy)) + ' vs ' + aLy + ' ' + P.vs : '<span class="x-chip nt">—</span> ' + P.vs) + '</div></div>';
-  cards += '<div class="x-card"><div class="l">Average a day <span>cyl</span></div><div class="v">' + fv(mC, avg, 0) + '</div><div class="c">' + (fC.ly != null ? 'vs ' + fv(mC, fC.ly / P.days, 0) + ' a day ' + P.vs : '') + '</div><div class="s">' + (fC.perDay != null && fC.need > 0 ? '<span>Needed: ' + fv(mC, fC.perDay, 0) + ' a day for the ' + P.left + ' days left to match ' + P.vs + '</span>' : '') + '</div></div>';
+  cards += '<div class="x-card"><div class="l">Average a day <span>cyl</span></div><div class="v">' + fv(mC, avg, 0) + '</div><div class="c">' + (fC.ly != null ? 'vs ' + fv(mC, fC.ly / P.days, 0) + ' a day ' + P.vs : '') + '</div><div class="s">' + (fC.perDay != null && fC.need > 0 ? '<span>Needed: ' + fv(mC, fC.perDay, 0) + (P.left === 1 ? ' on the last day to match ' : ' a day for the ' + P.left + ' days left to match ') + P.vs + '</span>' : '') + '</div></div>';
   if (fT.cy != null && tot.cy) cards += '<div class="x-card"><div class="l">Share of Lucknow RO total LPG</div><div class="v">' + fmt(fT.cy / tot.cy * 100, 2) + '<small>%</small></div><div class="c">' + (fT.ly != null && tot.ly ? fmt(fT.ly / tot.ly * 100, 2) + '% ' + P.vs : '') + '</div></div>';
   var sk = P0.stock, sR = sk ? stk(sk, S.V && S.V.roF) : null;
   if (sR && sR.F != null) { var pdC = perDay30(saleM(sk), 'ro', HOME); cards += '<div class="x-card" data-go="xStock" style="cursor:pointer"><div class="l">' + esc(STK[sk].l) + ' stock with distributors <span>cyl · ' + esc(S.current ? ds(S.current) : '') + '</span></div><div class="v">' + fmt(sR.F, 0) + '<small>filled</small></div><div class="c">' + fmt(sR.E || 0, 0) + ' empty' + (sR.T != null ? ' · ' + fmt(sR.T, 0) + ' total' : '') + '</div><div class="s"><span>' + (pdC ? 'Cover ' + fmt(sR.F / pdC, 1) + ' days at the last 30 days’ sale of all ' + esc(STK[sk].l) + ' cylinders' : '') + '</span></div></div>'; }
@@ -863,7 +892,7 @@ PAGES.brief = function () {
   var P = period(), PN = prevMonthMode(P); if (!HI.need(PN.mks, S.page)) return loading(P);
   var row = function (k, dec) {
     var m = M(k), useP = /^(n10|nvNd)$/.test(k) ? PN : P, f = figs(m, 'ro', HOME, useP), q = useP !== P;
-    return '<tr><td>' + esc(sh(m)) + (unit(m) ? ' <i>' + esc(unit(m)) + '</i>' : '') + (q ? ' <i>vs last month</i>' : '') + '</td><td class="n b">' + fv(m, f.cy, dec) + '</td><td class="n">' + fv(m, f.ly, dec) + '</td><td class="n ' + (f.g == null ? '' : f.g >= 0 ? 'up' : 'dn') + '">' + (f.g == null ? '—' : gtxt(m, f.g)) + '</td><td class="n">' + (P.partial ? fv(m, f.lyFull, dec) : '') + '</td><td class="n">' + (f.tFull != null ? fv(m, f.tFull, dec) : '—') + '</td><td class="n">' + (f.ach != null ? '<span class="x-ach ' + achCls(f.ach) + '">' + fmt(f.ach, 0) + '%</span>' : '—') + '</td></tr>';
+    return '<tr><td>' + esc(sh(m)) + (unit(m) ? ' <i>' + esc(unit(m)) + '</i>' : '') + (q ? ' <i>vs last month</i>' : '') + asOf(m, P) + '</td><td class="n b">' + fv(m, f.cy, dec) + '</td><td class="n">' + fv(m, f.ly, dec) + '</td><td class="n ' + (f.g == null ? '' : f.g >= 0 ? 'up' : 'dn') + '">' + (f.g == null ? '—' : gtxt(m, f.g)) + '</td><td class="n">' + (P.partial ? fv(m, f.lyFull, dec) : '') + '</td><td class="n">' + (f.tFull != null ? fv(m, f.tFull, dec) : '—') + '</td><td class="n">' + (f.ach != null ? '<span class="x-ach ' + achCls(f.ach) + '">' + fmt(f.ach, 0) + '%</span>' : '—') + '</td></tr>';
   };
   var h = '<div class="x-brief"><header><div><b>Lucknow LPG Regional Office</b><span>HPCL · North Central Zone</span></div><div class="t"><b>Daily performance brief</b><span>' + esc(P.label) + ' · ' + esc(dl(P.F)) + ' – ' + esc(dl(P.T)) + ' · against the same days last year</span></div></header>';
   h += '<table class="bt"><thead><tr><th>Parameter</th><th>Month to date</th><th>Last year<br>same days</th><th>Growth</th><th>Last year<br>' + esc(P.fullLab) + '</th><th>Month<br>target</th><th>Ach. of<br>pro-rata</th></tr></thead><tbody>';
