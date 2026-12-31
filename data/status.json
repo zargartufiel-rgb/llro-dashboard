@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2026-12-31T08:19:00.758Z",
+ "updated": "2026-12-31T08:19:57.923Z",
  "open": [
   {
    "key": "wrong",
@@ -72,7 +72,7 @@
    "key": "signin",
    "level": "warn",
    "since": "2026-12-31T04:16:30.972Z",
-   "say": "Sign-in needed on the Mac: ARB, HP Gas web"
+   "say": "Sign-in needed on the Mac: ARB"
   },
   {
    "key": "ims",
