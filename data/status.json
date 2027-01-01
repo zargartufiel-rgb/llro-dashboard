@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2027-01-01T04:48:09.160Z",
+ "updated": "2027-01-01T04:54:42.526Z",
  "open": [
   {
    "key": "wrong",
@@ -78,19 +78,13 @@
    "key": "signin",
    "level": "warn",
    "since": "2027-01-01T01:33:03.166Z",
-   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Spotfire, Dealer evaluation"
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
   },
   {
    "key": "indentcheck",
    "level": "warn",
    "since": "2027-01-01T04:00:26.088Z",
    "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "mailsync",
-   "level": "warn",
-   "since": "2027-01-01T04:03:24.735Z",
-   "say": "Mailed reports are not reaching the Mac: open OneDrive on the Mac and sign in"
   },
   {
    "key": "dashlate",
