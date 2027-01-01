@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2027-01-01T06:48:09.124Z",
+ "updated": "2027-01-01T13:51:00.483Z",
  "open": [
   {
    "key": "wrong",
@@ -69,12 +69,6 @@
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
-   "key": "preflight",
-   "level": "warn",
-   "since": "2027-01-01T04:47:36.581Z",
-   "say": "Morning self-check found something that needs you on the Mac"
-  },
-  {
    "key": "dispatchRo",
    "level": "warn",
    "since": "2027-01-01T05:01:42.796Z",
@@ -91,6 +85,24 @@
    "level": "warn",
    "since": "2027-01-01T06:30:29.544Z",
    "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
+  },
+  {
+   "key": "ims",
+   "level": "warn",
+   "since": "2027-01-01T08:48:12.226Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "agentstuck",
+   "level": "warn",
+   "since": "2027-01-01T12:45:09.490Z",
+   "say": "Report fetcher stuck on one job in Chrome"
+  },
+  {
+   "key": "preflight",
+   "level": "warn",
+   "since": "2027-01-01T13:50:34.232Z",
+   "say": "Morning self-check found something that needs you on the Mac"
   }
  ]
 }
