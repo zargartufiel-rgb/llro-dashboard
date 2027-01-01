@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2027-01-01T04:54:42.526Z",
+ "updated": "2027-01-01T04:58:09.146Z",
  "open": [
   {
    "key": "wrong",
@@ -66,12 +66,6 @@
    "key": "dispatchRo",
    "level": "warn",
    "since": "2026-12-31T04:00:22.784Z",
-   "say": "LLRO needs attention: see the server console on the Mac"
-  },
-  {
-   "key": "ims",
-   "level": "warn",
-   "since": "2026-12-31T12:43:04.719Z",
    "say": "LLRO needs attention: see the server console on the Mac"
   },
   {
