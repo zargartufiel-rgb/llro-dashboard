@@ -1,6 +1,6 @@
 {
  "app": "llro-status",
- "updated": "2027-01-01T16:33:29.749Z",
+ "updated": "2027-01-02T04:30:47.829Z",
  "open": [
   {
    "key": "wrong",
@@ -91,6 +91,24 @@
    "level": "warn",
    "since": "2027-01-01T15:26:01.293Z",
    "say": "Sign-in needed on the Mac: https://hpgasweb.hpcl.co.in"
+  },
+  {
+   "key": "signin",
+   "level": "warn",
+   "since": "2027-01-02T01:41:40.242Z",
+   "say": "Sign-in needed on the Mac: LPG MIS, ARB, HP Gas web, Dealer evaluation"
+  },
+  {
+   "key": "indentcheck",
+   "level": "warn",
+   "since": "2027-01-02T04:03:14.145Z",
+   "say": "LLRO needs attention: see the server console on the Mac"
+  },
+  {
+   "key": "mailsync",
+   "level": "warn",
+   "since": "2027-01-02T04:20:59.478Z",
+   "say": "Mailed reports are not reaching the Mac: open OneDrive on the Mac and sign in"
   }
  ]
 }
